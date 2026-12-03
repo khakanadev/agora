@@ -1,0 +1,214 @@
+import { useEffect, useState } from 'react'
+import { Button } from '@astryxdesign/core/Button'
+import { EmptyState } from '@astryxdesign/core/EmptyState'
+import { useMediaQuery } from '@astryxdesign/core/hooks'
+import { Icon } from '@astryxdesign/core/Icon'
+import { Skeleton } from '@astryxdesign/core/Skeleton'
+import { useQuery } from '@tanstack/react-query'
+import { FileX, Search, SearchX } from 'lucide-react'
+import { useLocation, useNavigate, useSearchParams } from 'react-router'
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
+import { importanceOptions, isDocumentType, isImportance, typeOptions } from '@/features/documents/dictionaries'
+import { DocumentPanel } from '@/features/documents/document-panel'
+import { DocumentRow } from '@/features/documents/document-row'
+import { FilterMenu } from '@/features/documents/filter-menu'
+import { documentsQuery } from '@/features/documents/queries'
+import type { DocumentPreview } from '@/features/documents/schema'
+import { media } from '@/shared/lib/breakpoints'
+import { plural } from '@/shared/lib/format'
+import { useDebouncedValue } from '@/shared/lib/use-debounced-value'
+
+type SheetState = { fromList?: boolean } | null
+
+export function DocumentsPage() {
+  const isDesktop = useMediaQuery(media.desktop)
+  const navigate = useNavigate()
+  const location = useLocation()
+  const [searchParams, setSearchParams] = useSearchParams()
+
+  const query = searchParams.get('q') ?? ''
+  const importanceParam = searchParams.get('importance')
+  const typeParam = searchParams.get('type')
+  const filters = {
+    query,
+    importance: isImportance(importanceParam) ? importanceParam : null,
+    type: isDocumentType(typeParam) ? typeParam : null,
+  }
+  const hasFilters = Boolean(filters.query || filters.importance || filters.type)
+
+  const [search, setSearch] = useState(query)
+  const debouncedSearch = useDebouncedValue(search.trim(), 300)
+  const { data, isPending, isError, refetch, isRefetching } = useQuery(documentsQuery(filters))
+
+  const items = data?.items ?? []
+  const selectedParam = searchParams.get('doc')
+  const selected = items.find((item) => item.id === selectedParam) ?? (isDesktop ? items[0] : undefined)
+
+  const updateParams = (update: (params: URLSearchParams) => void, state: SheetState = location.state as SheetState) =>
+    setSearchParams(
+      (params) => {
+        update(params)
+        return params
+      },
+      { replace: true, state },
+    )
+
+  const setParam = (key: string, value: string | null) =>
+    updateParams((params) => (value ? params.set(key, value) : params.delete(key)))
+
+  useEffect(() => {
+    if (debouncedSearch === query) return
+    setSearchParams(
+      (params) => {
+        if (debouncedSearch) params.set('q', debouncedSearch)
+        else params.delete('q')
+        return params
+      },
+      { replace: true, state: location.state },
+    )
+  }, [debouncedSearch, query, setSearchParams, location.state])
+
+  const selectDocument = (id: string) => {
+    if (id === selectedParam) return
+    setSearchParams(
+      (params) => {
+        params.set('doc', id)
+        return params
+      },
+      { replace: isDesktop || selectedParam !== null, state: { fromList: true } },
+    )
+  }
+
+  const closeSheet = () => {
+    if ((location.state as SheetState)?.fromList) navigate(-1)
+    else setParam('doc', null)
+  }
+
+  const resetFilters = () => {
+    setSearch('')
+    updateParams((params) => {
+      params.delete('q')
+      params.delete('importance')
+      params.delete('type')
+    })
+  }
+
+  return (
+    <div className="mx-auto w-full max-w-[1366px] px-4 pb-10 lg:px-16">
+      <h1 className="sr-only" tabIndex={-1} data-page-title>
+        Новые документы
+      </h1>
+
+      <div className="mt-3 flex flex-wrap items-center gap-3 lg:mt-5 lg:flex-nowrap lg:gap-5">
+        <label className="relative flex h-[30px] w-full items-center rounded-[8px] border border-brand-input-border bg-white focus-within:outline-2 focus-within:outline-ring lg:w-[503px] lg:shrink-0">
+          <Search aria-hidden className="pointer-events-none absolute left-2.5 size-4 text-brand-muted" strokeWidth={1.75} />
+          <span className="sr-only">Поиск документов</span>
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Поиск..."
+            enterKeyHint="search"
+            autoComplete="off"
+            className="h-full w-full rounded-[8px] bg-transparent pr-3 pl-[36px] text-ui text-black outline-none placeholder:text-brand-muted"
+          />
+        </label>
+        <FilterMenu
+          label="Важность"
+          emptyLabel="Любая важность"
+          value={filters.importance}
+          options={importanceOptions}
+          onChange={(value) => setParam('importance', value)}
+        />
+        <FilterMenu
+          label="Тип"
+          emptyLabel="Любой тип"
+          value={filters.type}
+          options={typeOptions}
+          onChange={(value) => setParam('type', value)}
+        />
+        <p className="text-ui whitespace-nowrap text-brand-muted">
+          {data ? `${data.newCount} ${plural(data.newCount, { one: 'новый документ', few: 'новых документа', many: 'новых документов' })}` : ' '}
+        </p>
+      </div>
+
+      <div className="mt-5 flex items-start gap-5">
+        <section aria-label="Список документов" className="min-w-0 flex-1 lg:max-w-[924px]">
+          {isPending ? (
+            <RowsSkeleton />
+          ) : isError ? (
+            <EmptyState
+              icon={<Icon icon={FileX} />}
+              title="Не удалось загрузить документы"
+              description="Проверьте подключение к интернету и попробуйте ещё раз."
+              actions={<Button label="Повторить" variant="primary" isLoading={isRefetching} onClick={() => refetch()} />}
+            />
+          ) : items.length === 0 ? (
+            hasFilters ? (
+              <EmptyState
+                icon={<Icon icon={SearchX} />}
+                title="Ничего не нашлось"
+                description="Под выбранные условия документов нет. Измените запрос или сбросьте фильтры."
+                actions={<Button label="Сбросить фильтры" onClick={resetFilters} />}
+              />
+            ) : (
+              <EmptyState
+                title="Новых документов пока нет"
+                description="Как только на сайтах госучреждений появятся новые документы, они будут здесь."
+                actions={<Button label="Обновить" isLoading={isRefetching} onClick={() => refetch()} />}
+              />
+            )
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {items.map((document) => (
+                <li key={document.id}>
+                  <DocumentRow document={document} isSelected={document.id === selected?.id} onSelect={selectDocument} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        {isDesktop && selected && (
+          <aside
+            aria-label="Краткая информация о документе"
+            className="sticky top-4 w-[293px] shrink-0 rounded-[10px] border border-brand-panel-border bg-brand-panel-bg px-3.5 pt-3 pb-3"
+          >
+            <DocumentPanel key={selected.id} document={selected} />
+          </aside>
+        )}
+      </div>
+
+      {!isDesktop && (
+        <Drawer open={selected !== undefined} onOpenChange={(isOpen) => !isOpen && closeSheet()} showSwipeHandle>
+          <DrawerContent>{selected && <DocumentSheet document={selected} />}</DrawerContent>
+        </Drawer>
+      )}
+    </div>
+  )
+}
+
+function DocumentSheet({ document }: { document: DocumentPreview }) {
+  return (
+    <>
+      <DrawerHeader className="pt-2 group-data-[swipe-axis=y]/drawer-popup:text-left">
+        <DrawerTitle className="text-ui leading-[22px] font-medium text-black">{document.title}</DrawerTitle>
+      </DrawerHeader>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-3 pb-[calc(1rem+var(--safe-bottom))]">
+        <DocumentPanel document={document} hasTitle={false} />
+      </div>
+    </>
+  )
+}
+
+function RowsSkeleton() {
+  return (
+    <ul aria-busy="true" aria-label="Загрузка документов" className="flex flex-col gap-2">
+      {Array.from({ length: 6 }, (_, index) => (
+        <li key={index}>
+          <Skeleton index={index} height={62} radius={3} />
+        </li>
+      ))}
+    </ul>
+  )
+}
