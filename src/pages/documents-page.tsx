@@ -135,8 +135,20 @@ export function DocumentsPage() {
       </h1>
 
       <div className="mt-3 flex flex-wrap items-center gap-3 lg:mt-5 lg:flex-nowrap lg:gap-5">
-        <label className="relative flex h-[30px] w-full items-center rounded-[8px] border border-brand-input-border bg-white focus-within:outline-2 focus-within:outline-ring lg:w-[503px] lg:shrink-0">
-          <Search aria-hidden className="pointer-events-none absolute left-2.5 size-4 text-brand-muted" strokeWidth={1.75} />
+        <label
+          className={cn(
+            'group relative flex h-[30px] w-full items-center bg-white lg:w-[503px] lg:shrink-0',
+            'before:absolute before:inset-x-0 before:bottom-0 before:h-px before:bg-brand-row-border',
+            'after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-center after:scale-x-0 after:bg-brand-accent',
+            'motion-safe:after:transition-transform motion-safe:after:duration-300 motion-safe:after:ease-out',
+            'hover:not-focus-within:after:scale-x-[0.15] focus-within:after:scale-x-100',
+          )}
+        >
+          <Search
+            aria-hidden
+            strokeWidth={1.75}
+            className="pointer-events-none absolute left-2.5 size-4 text-brand-muted group-focus-within:text-brand-accent motion-safe:transition-colors motion-safe:duration-200"
+          />
           <span className="sr-only">Поиск документов</span>
           <input
             type="search"
@@ -145,7 +157,7 @@ export function DocumentsPage() {
             placeholder="Поиск..."
             enterKeyHint="search"
             autoComplete="off"
-            className="h-full w-full rounded-[8px] bg-transparent pr-3 pl-[36px] text-ui text-black outline-none placeholder:text-brand-muted"
+            className="h-full w-full bg-transparent pr-3 pl-[36px] text-ui text-black outline-none placeholder:text-brand-muted"
           />
         </label>
         <FilterMenu
