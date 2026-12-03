@@ -1,7 +1,5 @@
-import { useMediaQuery } from '@astryxdesign/core/hooks'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { media } from '@/shared/lib/breakpoints'
 
 type PaginationProps = {
   page: number
@@ -11,89 +9,69 @@ type PaginationProps = {
   isPending?: boolean
 }
 
-type PageItem = number | 'gap-start' | 'gap-end'
+const maxDots = 7
 
-function range(from: number, to: number) {
-  return Array.from({ length: to - from + 1 }, (_, index) => from + index)
+function visiblePages(page: number, totalPages: number) {
+  const count = Math.min(maxDots, totalPages)
+  const start = Math.min(Math.max(page - Math.floor(count / 2), 1), totalPages - count + 1)
+  return Array.from({ length: count }, (_, index) => start + index)
 }
 
-function getPageItems(page: number, totalPages: number, siblings = 1): PageItem[] {
-  const visible = siblings * 2 + 5
-  if (totalPages <= visible) return range(1, totalPages)
-
-  const start = Math.max(page - siblings, 2)
-  const end = Math.min(page + siblings, totalPages - 1)
-  const hasStartGap = start > 3
-  const hasEndGap = end < totalPages - 2
-
-  if (!hasStartGap) return [...range(1, visible - 2), 'gap-end', totalPages]
-  if (!hasEndGap) return [1, 'gap-start', ...range(totalPages - (visible - 3), totalPages)]
-  return [1, 'gap-start', ...range(start, end), 'gap-end', totalPages]
-}
-
-const cell =
-  'inline-grid size-11 place-items-center rounded-[8px] px-2 lg:h-[30px] lg:w-auto lg:min-w-[30px] text-ui tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+const arrow =
+  'inline-grid size-11 place-items-center rounded-full text-brand-nav-idle transition-colors hover:text-brand-accent disabled:pointer-events-none disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-ring lg:size-[30px]'
 
 export function Pagination({ page, pageSize, totalItems, onChange, isPending = false }: PaginationProps) {
-  const isDesktop = useMediaQuery(media.desktop)
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize))
   if (totalPages <= 1) return null
 
   const from = (page - 1) * pageSize + 1
   const to = Math.min(page * pageSize, totalItems)
+  const pages = visiblePages(page, totalPages)
+  const first = pages[0] ?? 1
+  const last = pages[pages.length - 1] ?? totalPages
   const go = (next: number) => next !== page && next >= 1 && next <= totalPages && onChange(next)
 
   return (
-    <nav
-      aria-label="Страницы документов"
-      aria-busy={isPending || undefined}
-      className="flex flex-col items-center gap-3 sm:flex-row sm:justify-between"
-    >
-      <p className="text-ui text-brand-muted" aria-live="polite">
-        {from}–{to} из {totalItems}
+    <nav aria-label="Страницы документов" aria-busy={isPending || undefined} className="flex justify-center">
+      <p className="sr-only" aria-live="polite">
+        Страница {page} из {totalPages}, документы {from}–{to} из {totalItems}
       </p>
 
-      <ul className="flex items-center gap-0.5 lg:gap-1.5">
+      <ul className="flex items-center gap-1 lg:gap-3.5">
         <li>
-          <button
-            type="button"
-            aria-label="Предыдущая страница"
-            disabled={page === 1}
-            onClick={() => go(page - 1)}
-            className={cn(
-              cell,
-              'border border-brand-row-border bg-brand-row-bg text-black hover:bg-brand-row-selected-bg',
-              'disabled:pointer-events-none disabled:opacity-40',
-            )}
-          >
+          <button type="button" aria-label="Предыдущая страница" disabled={page === 1} onClick={() => go(page - 1)} className={arrow}>
             <ChevronLeft aria-hidden className="size-4" strokeWidth={2} />
           </button>
         </li>
 
-        {getPageItems(page, totalPages, isDesktop ? 1 : 0).map((item) =>
-          typeof item === 'number' ? (
-            <li key={item}>
-              <button
-                type="button"
-                aria-label={`Страница ${item}`}
-                aria-current={item === page ? 'page' : undefined}
-                onClick={() => go(item)}
-                className={cn(
-                  cell,
-                  item === page
-                    ? 'bg-brand-primary font-semibold text-white'
-                    : 'border border-brand-row-border bg-brand-row-bg text-black hover:bg-brand-row-selected-bg',
-                )}
-              >
-                {item}
-              </button>
-            </li>
-          ) : (
-            <li key={item} aria-hidden className={cn(cell, 'text-brand-muted')}>
-              …
-            </li>
-          ),
-        )}
+        <li>
+          <ul className="flex items-center">
+            {pages.map((item) => {
+              const isCurrent = item === page
+              const isEdge = (item === first && first > 1) || (item === last && last < totalPages)
+              return (
+                <li key={item}>
+                  <button
+                    type="button"
+                    aria-label={`Страница ${item}`}
+                    aria-current={isCurrent ? 'page' : undefined}
+                    onClick={() => go(item)}
+                    className="group grid h-11 min-w-8 place-items-center rounded-full px-1 focus-visible:outline-2 focus-visible:outline-ring lg:h-6 lg:min-w-4"
+                  >
+                    <span
+                      aria-hidden
+                      className={cn(
+                        'block h-2 rounded-full bg-brand-row-border motion-safe:transition-[width,background-color] motion-safe:duration-300',
+                        isCurrent ? 'w-6 bg-brand-accent' : 'w-2 group-hover:bg-brand-control',
+                        isEdge && !isCurrent && 'h-1.5 w-1.5',
+                      )}
+                    />
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </li>
 
         <li>
           <button
@@ -101,11 +79,7 @@ export function Pagination({ page, pageSize, totalItems, onChange, isPending = f
             aria-label="Следующая страница"
             disabled={page === totalPages}
             onClick={() => go(page + 1)}
-            className={cn(
-              cell,
-              'border border-brand-row-border bg-brand-row-bg text-black hover:bg-brand-row-selected-bg',
-              'disabled:pointer-events-none disabled:opacity-40',
-            )}
+            className={arrow}
           >
             <ChevronRight aria-hidden className="size-4" strokeWidth={2} />
           </button>
