@@ -35,6 +35,7 @@
   --color-brand-primary: var(--brand-primary);
   --color-brand-control: var(--brand-control);
   --color-brand-muted: var(--brand-muted);
+  --color-brand-nav-idle: var(--brand-nav-idle);
   --color-brand-row-bg: var(--brand-row-bg);
   --color-brand-row-selected-bg: var(--brand-row-selected-bg);
   --color-brand-row-border: var(--brand-row-border);
@@ -56,7 +57,7 @@
   --text-ui-md--letter-spacing: -0.02em;
   --text-ui-sm: 10px;
   --text-ui-sm--line-height: 12px;
-  --text-logo: 26px;
+  --text-logo: 25px;
   --text-logo--line-height: 32px;
   --radius-sm: var(--radius-inner);
   --radius-md: var(--radius-element);

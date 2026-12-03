@@ -1,5 +1,6 @@
 export const brand = {
   name: 'агора',
+  wordmark: { lead: 'аго', tail: 'ра' },
   accent: '#2b52f3',
   font: 'Inter Variable',
   palette: {
@@ -7,6 +8,7 @@ export const brand = {
     primary: '#4368f3',
     control: '#5e7ff4',
     muted: '#a3a3a3',
+    'nav-idle': '#5c5c5c',
     'row-bg': '#fafcff',
     'row-selected-bg': '#edf3fe',
     'row-border': '#cedcfb',
