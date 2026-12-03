@@ -31,6 +31,33 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-brand-accent: var(--brand-accent);
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-control: var(--brand-control);
+  --color-brand-muted: var(--brand-muted);
+  --color-brand-row-bg: var(--brand-row-bg);
+  --color-brand-row-selected-bg: var(--brand-row-selected-bg);
+  --color-brand-row-border: var(--brand-row-border);
+  --color-brand-panel-bg: var(--brand-panel-bg);
+  --color-brand-panel-border: var(--brand-panel-border);
+  --color-brand-input-border: var(--brand-input-border);
+  --color-brand-high-border: var(--brand-high-border);
+  --color-brand-high-bg: var(--brand-high-bg);
+  --color-brand-medium-border: var(--brand-medium-border);
+  --color-brand-medium-bg: var(--brand-medium-bg);
+  --color-brand-low-border: var(--brand-low-border);
+  --color-brand-low-bg: var(--brand-low-bg);
+  --color-brand-type-border: var(--brand-type-border);
+  --color-brand-type-bg: var(--brand-type-bg);
+  --text-ui: 12px;
+  --text-ui--line-height: 20px;
+  --text-ui-md: 12.5px;
+  --text-ui-md--line-height: 20px;
+  --text-ui-md--letter-spacing: -0.02em;
+  --text-ui-sm: 10px;
+  --text-ui-sm--line-height: 12px;
+  --text-logo: 26px;
+  --text-logo--line-height: 32px;
   --radius-sm: var(--radius-inner);
   --radius-md: var(--radius-element);
   --radius-lg: var(--radius-element);
@@ -65,6 +92,11 @@
     --safe-right: env(safe-area-inset-right, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
     --safe-left: env(safe-area-inset-left, 0px);
+    --bottom-nav-height: 0px;
+
+    @media (width < 64rem) {
+      --bottom-nav-height: calc(3.5rem + var(--safe-bottom));
+    }
   }
 
   *,
@@ -82,4 +114,16 @@
     min-height: 100dvh;
     overscroll-behavior-y: none;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="drawer-popup"],
+    [data-slot="drawer-overlay"],
+    [data-slot="drawer-content"] {
+      transition-duration: 1ms !important;
+    }
+  }
+}
+
+@utility pb-bottom-nav {
+  padding-bottom: var(--bottom-nav-height);
 }

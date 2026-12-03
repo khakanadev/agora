@@ -92,8 +92,8 @@ export const agoraTheme = {
     "--_astryx-pre-tempo-duration-slow": "700ms",
     "--_astryx-pre-tempo-duration-slow-max": "935ms",
     "--_astryx-motion-tempo": "1",
-    "--font-family-body": "\"Geist Variable\", system-ui, sans-serif",
-    "--font-family-heading": "\"Geist Variable\", system-ui, sans-serif",
+    "--font-family-body": "\"Inter Variable\", system-ui, sans-serif",
+    "--font-family-heading": "\"Inter Variable\", system-ui, sans-serif",
     "--font-family-code": "ui-monospace, \"SF Mono\", Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
     "--color-syntax-keyword": "light-dark(#6b187c, #efa8ff)",
     "--color-syntax-string": "light-dark(#0b5615, #a4d6a3)",
@@ -115,12 +115,12 @@ export const agoraTheme = {
     "--color-syntax-added-marker": "var(--color-syntax-punctuation)",
     "--color-syntax-removed-marker": "var(--color-syntax-punctuation)",
     "--color-background-surface": "light-dark(#ffffff, #262626)",
-    "--color-background-body": "light-dark(#f1f1f1, #1b1b1b)",
+    "--color-background-body": "light-dark(#ffffff, #1b1b1b)",
     "--color-background-card": "light-dark(#ffffff, #1b1b1b)",
     "--color-background-popover": "light-dark(#ffffff, #1b1b1b)",
-    "--color-background-muted": "light-dark(#f1f1f1, #1b1b1b)",
-    "--color-accent": "light-dark(#1951fc, #81a9ff)",
-    "--color-accent-muted": "light-dark(#c8d5ef, #183c9c)",
+    "--color-background-muted": "light-dark(#eaf0fb, #1b1b1b)",
+    "--color-accent": "light-dark(#2b52f3, #85a8ff)",
+    "--color-accent-muted": "light-dark(#c9d4ee, #203b9a)",
     "--color-neutral": "light-dark(#0000000F, #ffffff1A)",
     "--color-overlay": "light-dark(#00000080, #000000CC)",
     "--color-overlay-hover": "light-dark(#0000000D, #ffffff0D)",
@@ -128,7 +128,7 @@ export const agoraTheme = {
     "--color-text-primary": "light-dark(#000000, #ffffff)",
     "--color-text-secondary": "light-dark(#474747, #9e9e9e)",
     "--color-text-disabled": "light-dark(#919191, #525252)",
-    "--color-text-accent": "light-dark(#1043e7, #9ab8f7)",
+    "--color-text-accent": "light-dark(#2345e0, #9db8f7)",
     "--color-on-dark": "#ffffff",
     "--color-on-light": "#111111",
     "--color-on-accent": "light-dark(#ffffff, #ffffff)",
@@ -146,7 +146,7 @@ export const agoraTheme = {
     "--color-on-success-muted": "light-dark(#00490b, #90ca90)",
     "--color-on-warning-muted": "light-dark(#4b3900, #eec448)",
     "--color-on-error-muted": "light-dark(#76000c, #ffaea7)",
-    "--color-icon-accent": "light-dark(#1043e7, #9ab8f7)",
+    "--color-icon-accent": "light-dark(#2345e0, #9db8f7)",
     "--color-icon-primary": "light-dark(#000000, #ffffff)",
     "--color-icon-secondary": "light-dark(#6a6a6a, #9e9e9e)",
     "--color-icon-disabled": "light-dark(#919191, #525252)",
@@ -468,6 +468,82 @@ export const agoraTheme = {
       "base": {
         "padding": "var(--spacing-3)"
       }
+    },
+    "app-shell": {
+      "base": {},
+      "variant:wash": {
+        "@light": {
+          "backgroundColor": "#ffffff"
+        }
+      },
+      "variant:surface": {
+        "@light": {
+          "backgroundColor": "#ffffff"
+        }
+      },
+      "variant:section": {
+        "@light": {
+          "backgroundColor": "#ffffff"
+        }
+      },
+      "variant:elevated": {
+        "@light": {
+          "backgroundColor": "#ffffff"
+        }
+      }
+    },
+    "app-shell-header": {
+      "base": {},
+      "variant:wash": {
+        "@light": {
+          "backgroundColor": "#ffffff"
+        }
+      },
+      "variant:surface": {
+        "@light": {
+          "backgroundColor": "#ffffff"
+        }
+      },
+      "variant:section": {
+        "@light": {
+          "backgroundColor": "#ffffff"
+        }
+      },
+      "variant:elevated": {
+        "@light": {
+          "backgroundColor": "#ffffff"
+        }
+      }
+    },
+    "app-shell-sidenav": {
+      "base": {},
+      "variant:wash": {
+        "@light": {
+          "backgroundColor": "#ffffff"
+        }
+      },
+      "variant:surface": {
+        "@light": {
+          "backgroundColor": "#ffffff"
+        }
+      },
+      "variant:section": {
+        "@light": {
+          "backgroundColor": "#ffffff"
+        }
+      },
+      "variant:elevated": {
+        "@light": {
+          "backgroundColor": "#ffffff"
+        }
+      }
+    },
+    "layout-content": {
+      "base": {
+        "@light": {
+          "backgroundColor": "#ffffff"
+        }
+      }
     }
   },
   __onDark: {
@@ -520,11 +596,11 @@ export const agoraTheme = {
         "ratio": 1.2
       },
       "body": {
-        "family": "Geist Variable",
+        "family": "Inter Variable",
         "fallbacks": "system-ui, sans-serif"
       },
       "heading": {
-        "family": "Geist Variable",
+        "family": "Inter Variable",
         "fallbacks": "system-ui, sans-serif",
         "weights": {
           "3": "bold",

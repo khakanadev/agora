@@ -4,8 +4,8 @@
 // prettier-ignore
 export const agoraPaletteRefs = {
   accent: {
-    light: {40: '#1043e7', 45: '#1951fc', 85: '#c8d5ef'},
-    dark: {30: '#183c9c', 70: '#81a9ff', 75: '#9ab8f7'},
+    light: {40: '#2345e0', 45: '#2b52f3', 85: '#c9d4ee'},
+    dark: {30: '#203b9a', 70: '#85a8ff', 75: '#9db8f7'},
   },
   white: '#ffffff',
 };

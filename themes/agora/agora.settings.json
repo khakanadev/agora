@@ -4,28 +4,60 @@
   "mode": "light-only",
   "settings": [
     {
-      "thing": "accent",
-      "value": "#1951fc",
-      "source": "dial"
-    },
-    {
       "thing": "--color-accent",
       "value": "#1951fc",
       "source": "token"
     },
     {
+      "thing": "--color-background-muted",
+      "value": "#eaf0fb",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "accent",
+      "value": "#2b52f3",
+      "source": "dial"
+    },
+    {
+      "thing": "--color-accent",
+      "value": "#2b52f3",
+      "source": "token",
+      "mode": "light"
+    },
+    {
       "thing": "font",
-      "value": "Geist Variable",
+      "value": "Inter Variable",
       "source": "dial",
       "on": "body"
     },
     {
       "thing": "font",
-      "value": "Geist Variable",
+      "value": "Inter Variable",
       "source": "dial",
       "on": "heading"
+    },
+    {
+      "thing": "--color-background-body",
+      "value": "#ffffff",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "background-color",
+      "value": "#ffffff",
+      "source": "property",
+      "on": "app-shell",
+      "mode": "light"
+    },
+    {
+      "thing": "background-color",
+      "value": "#ffffff",
+      "source": "property",
+      "on": "layout-content",
+      "mode": "light"
     }
   ],
   "lifted": [],
-  "palette": "6647f5d0b417acae484e174095f8598b000c56fc9b9e5875850bc018d81325e1"
+  "palette": "617ca675635dd268c02eec7ac9678d09bf53b09f1c6412d5b3595e0967394c3b"
 }

@@ -8,7 +8,7 @@ import { queryClient } from './query-client'
 export function Providers({ children }: { children: ReactNode }) {
   return (
     <Theme theme={themes[defaultThemeSlug]} mode={themeModes[defaultThemeSlug] ?? 'system'}>
-      <LayerProvider>
+      <LayerProvider inset={{ blockEnd: 'var(--bottom-nav-height)' }}>
         <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
       </LayerProvider>
     </Theme>
