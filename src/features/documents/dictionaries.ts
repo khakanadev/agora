@@ -14,9 +14,9 @@ import {
 import type { DocumentType, Importance } from './schema'
 
 export const importanceOptions: { value: Importance; label: string }[] = [
-  { value: 'high', label: 'Важно' },
-  { value: 'medium', label: 'Средне' },
-  { value: 'low', label: 'Низко' },
+  { value: 'critical', label: 'Важно' },
+  { value: 'important', label: 'Средне' },
+  { value: 'informational', label: 'Низко' },
 ]
 
 type TypeOption = {

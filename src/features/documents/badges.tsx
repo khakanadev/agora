@@ -5,15 +5,15 @@ import { importanceLabel, typeMeta } from './dictionaries'
 import type { DocumentType, Importance } from './schema'
 
 const importanceBorder: Record<Importance, string> = {
-  high: 'border-brand-high-border',
-  medium: 'border-brand-medium-border',
-  low: 'border-brand-low-border',
+  critical: 'border-brand-high-border',
+  important: 'border-brand-medium-border',
+  informational: 'border-brand-low-border',
 }
 
 const importanceChip: Record<Importance, string> = {
-  high: 'border-brand-high-border bg-brand-high-bg',
-  medium: 'border-brand-medium-border bg-brand-medium-bg',
-  low: 'border-brand-low-border bg-brand-low-bg',
+  critical: 'border-brand-high-border bg-brand-high-bg',
+  important: 'border-brand-medium-border bg-brand-medium-bg',
+  informational: 'border-brand-low-border bg-brand-low-bg',
 }
 
 export function ImportanceBadge({ importance }: { importance: Importance }) {

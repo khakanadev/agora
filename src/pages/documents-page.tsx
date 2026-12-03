@@ -4,7 +4,6 @@ import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { useMediaQuery } from '@astryxdesign/core/hooks'
 import { Icon } from '@astryxdesign/core/Icon'
 import { Skeleton } from '@astryxdesign/core/Skeleton'
-import { useQuery } from '@tanstack/react-query'
 import { FileX, Search, SearchX } from 'lucide-react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
@@ -12,11 +11,10 @@ import { importanceOptions, isDocumentType, isImportance, typeOptions } from '@/
 import { DocumentPanel } from '@/features/documents/document-panel'
 import { DocumentRow } from '@/features/documents/document-row'
 import { FilterMenu } from '@/features/documents/filter-menu'
-import { documentsQuery } from '@/features/documents/queries'
+import { useDocuments } from '@/features/documents/use-documents'
 import type { DocumentPreview } from '@/features/documents/schema'
 import { cn } from '@/lib/utils'
 import { media } from '@/shared/lib/breakpoints'
-import { plural } from '@/shared/lib/format'
 import { useDebouncedValue } from '@/shared/lib/use-debounced-value'
 import { Pagination } from '@/shared/ui/pagination'
 
@@ -43,7 +41,7 @@ export function DocumentsPage() {
 
   const [search, setSearch] = useState(query)
   const debouncedSearch = useDebouncedValue(search.trim(), 300)
-  const { data, isPending, isError, isPlaceholderData, refetch, isRefetching } = useQuery(documentsQuery(filters))
+  const { data, isError, isPlaceholderData, refetch, isRefetching } = useDocuments(filters)
   const listRef = useRef<HTMLElement>(null)
 
   const items = data?.items ?? []
@@ -134,20 +132,17 @@ export function DocumentsPage() {
         Новые документы
       </h1>
 
-      <div className="mt-3 flex flex-wrap items-center gap-3 lg:mt-5 lg:flex-nowrap lg:gap-5">
+      <div className="mt-3 flex flex-wrap items-center gap-3 lg:mt-5 lg:max-w-[924px] lg:flex-nowrap lg:gap-5">
         <label
           className={cn(
-            'group relative flex h-[30px] w-full items-center bg-white lg:w-[503px] lg:shrink-0',
-            'before:absolute before:inset-x-0 before:bottom-0 before:h-px before:bg-brand-row-border',
-            'after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-center after:scale-x-0 after:bg-brand-accent',
-            'motion-safe:after:transition-transform motion-safe:after:duration-300 motion-safe:after:ease-out',
-            'hover:not-focus-within:after:scale-x-[0.15] focus-within:after:scale-x-100',
+            'group relative flex h-[30px] w-full items-center rounded-[8px] border border-brand-input-border bg-white lg:w-auto lg:min-w-0 lg:flex-1',
+            'motion-safe:transition-colors motion-safe:duration-150 hover:not-focus-within:border-brand-row-border focus-within:border-brand-control',
           )}
         >
           <Search
             aria-hidden
             strokeWidth={1.75}
-            className="pointer-events-none absolute left-2.5 size-4 text-brand-muted group-focus-within:text-brand-accent motion-safe:transition-colors motion-safe:duration-200"
+            className="pointer-events-none absolute left-2.5 size-4 text-brand-muted group-focus-within:text-brand-accent motion-safe:transition-colors motion-safe:duration-150"
           />
           <span className="sr-only">Поиск документов</span>
           <input
@@ -157,7 +152,7 @@ export function DocumentsPage() {
             placeholder="Поиск..."
             enterKeyHint="search"
             autoComplete="off"
-            className="h-full w-full bg-transparent pr-3 pl-[36px] text-ui text-black outline-none placeholder:text-brand-muted"
+            className="h-full w-full rounded-[8px] bg-transparent pr-3 pl-[36px] text-ui text-black outline-none placeholder:text-brand-muted"
           />
         </label>
         <FilterMenu
@@ -174,9 +169,6 @@ export function DocumentsPage() {
           options={typeOptions}
           onChange={(value) => setParam('type', value)}
         />
-        <p className="text-ui whitespace-nowrap text-brand-muted">
-          {data ? `${data.newCount} ${plural(data.newCount, { one: 'новый документ', few: 'новых документа', many: 'новых документов' })}` : ' '}
-        </p>
       </div>
 
       <div className="mt-5 flex items-start gap-5">
@@ -185,15 +177,15 @@ export function DocumentsPage() {
           aria-label="Список документов"
           className="min-w-0 flex-1 scroll-mt-4 lg:max-w-[924px]"
         >
-          {isPending ? (
-            <RowsSkeleton />
-          ) : isError ? (
+          {isError ? (
             <EmptyState
               icon={<Icon icon={FileX} />}
               title="Не удалось загрузить документы"
               description="Проверьте подключение к интернету и попробуйте ещё раз."
               actions={<Button label="Повторить" variant="primary" isLoading={isRefetching} onClick={() => refetch()} />}
             />
+          ) : !data ? (
+            <RowsSkeleton />
           ) : items.length === 0 ? (
             hasFilters ? (
               <EmptyState

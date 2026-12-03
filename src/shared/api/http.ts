@@ -20,7 +20,7 @@ export async function request<Schema extends z.ZodType>(
   schema: Schema,
   { body, headers, ...init }: RequestOptions = {},
 ): Promise<z.infer<Schema>> {
-  const response = await fetch(new URL(path, env.VITE_API_URL), {
+  const response = await fetch(new URL(path, env.VITE_API_URL ?? window.location.origin), {
     ...init,
     headers: {
       Accept: 'application/json',

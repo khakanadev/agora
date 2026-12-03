@@ -9,6 +9,8 @@ import { ArrowLeft, ExternalLink, FileX } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router'
 import { ImportanceChip, TypeChip } from '@/features/documents/badges'
 import { documentQuery } from '@/features/documents/queries'
+import { useImportanceRanking } from '@/features/documents/use-documents'
+import type { DocumentDetails } from '@/features/documents/schema'
 import { ApiError } from '@/shared/api/http'
 import { formatDate } from '@/shared/lib/format'
 
@@ -18,7 +20,10 @@ export function DocumentPage() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
   const [mode, setMode] = useState<SummaryMode>('full')
-  const { data, isPending, isError, error, refetch, isRefetching } = useQuery(documentQuery(id))
+  const query = useQuery(documentQuery(id))
+  const { isError, error, refetch, isRefetching } = query
+  const ranking = useImportanceRanking()
+  const data = query.data && { ...query.data, importance: ranking(query.data) }
 
   const goBack = () => (window.history.length > 1 ? navigate(-1) : navigate('/'))
 
@@ -34,13 +39,7 @@ export function DocumentPage() {
       </button>
 
       <div className="mt-5 max-w-[720px]">
-        {isPending ? (
-          <div aria-busy="true" aria-label="Загрузка документа" className="flex flex-col gap-3">
-            <Skeleton height={56} radius={2} />
-            <Skeleton height={26} width="50%" radius={1} />
-            <Skeleton height={200} radius={2} />
-          </div>
-        ) : isError ? (
+        {isError ? (
           error instanceof ApiError && error.status === 404 ? (
             <EmptyState
               icon={<Icon icon={FileX} />}
@@ -56,18 +55,24 @@ export function DocumentPage() {
               actions={<Button label="Повторить" variant="primary" isLoading={isRefetching} onClick={() => refetch()} />}
             />
           )
+        ) : !data ? (
+          <div aria-busy="true" aria-label="Загрузка документа" className="flex flex-col gap-3">
+            <Skeleton height={56} radius={2} />
+            <Skeleton height={26} width="50%" radius={1} />
+            <Skeleton height={200} radius={2} />
+          </div>
         ) : (
           <div className="flex flex-col gap-4">
             <h1 tabIndex={-1} data-page-title className="text-base leading-6 font-semibold text-black outline-none">
               {data.title}
             </h1>
-            <p className="text-ui text-brand-muted">
-              {formatDate(data.publishedAt)} · {data.source.name}
-            </p>
-            <div className="flex max-w-[293px] gap-2.5">
-              <ImportanceChip importance={data.importance} />
-              <TypeChip type={data.type} />
-            </div>
+            <p className="text-ui text-brand-muted">{documentMeta(data).join(' · ')}</p>
+            {(data.importance || data.type) && (
+              <div className="flex max-w-[293px] gap-2.5">
+                {data.importance && <ImportanceChip importance={data.importance} />}
+                {data.type && <TypeChip type={data.type} />}
+              </div>
+            )}
             <SegmentedControl
               label="Вид пересказа"
               size="sm"
@@ -77,19 +82,30 @@ export function DocumentPage() {
               <SegmentedControlItem value="short" label="Кратко" />
               <SegmentedControlItem value="full" label="Подробно" />
             </SegmentedControl>
-            <p className="text-ui whitespace-pre-line text-black">{mode === 'short' ? data.summary : data.fullSummary}</p>
-            <a
-              href={data.source.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-[30px] w-full items-center justify-center gap-2 rounded-[4px] bg-brand-primary text-ui-sm font-medium text-white transition-colors hover:bg-brand-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:w-[293px]"
-            >
-              <ExternalLink aria-hidden className="size-3.5" />
-              Открыть первоисточник
-            </a>
+            <p className="text-ui whitespace-pre-line text-black">
+              {(mode === 'short' ? data.summary : data.fullSummary) ?? 'Сводка ещё готовится.'}
+            </p>
+            {data.url && (
+              <a
+                href={data.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-[30px] w-full items-center justify-center gap-2 rounded-[4px] bg-brand-primary text-ui-sm font-medium text-white transition-colors hover:bg-brand-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:w-[293px]"
+              >
+                <ExternalLink aria-hidden className="size-3.5" />
+                Открыть первоисточник
+              </a>
+            )}
           </div>
         )}
       </div>
     </article>
+  )
+}
+
+function documentMeta(document: DocumentDetails) {
+  const kind = [document.docType, document.number && `№ ${document.number}`].filter(Boolean).join(' ')
+  return [document.publishedAt && formatDate(document.publishedAt), kind, document.authority].filter(
+    (part): part is string => Boolean(part),
   )
 }

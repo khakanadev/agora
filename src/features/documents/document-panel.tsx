@@ -13,11 +13,13 @@ export function DocumentPanel({ document, hasTitle = true }: DocumentPanelProps)
   return (
     <div className="flex flex-col gap-2.5">
       {hasTitle && <h2 className="text-ui leading-[22px] font-semibold text-black">{document.title}</h2>}
-      <div className="flex gap-2.5">
-        <ImportanceChip importance={document.importance} />
-        <TypeChip type={document.type} />
-      </div>
-      <p className="text-ui-md text-brand-muted">{document.summary}</p>
+      {(document.importance || document.type) && (
+        <div className="flex gap-2.5">
+          {document.importance && <ImportanceChip importance={document.importance} />}
+          {document.type && <TypeChip type={document.type} />}
+        </div>
+      )}
+      <p className="line-clamp-10 text-ui-md text-brand-muted">{document.summary ?? 'Сводка ещё готовится — откройте документ, чтобы прочитать текст.'}</p>
       <button
         type="button"
         onClick={() => navigate(`/documents/${document.id}`)}

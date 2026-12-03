@@ -1,25 +1,28 @@
 import { request } from '@/shared/api/http'
-import { env } from '@/shared/config/env'
-import { mockDocumentDetails, mockDocumentList } from './mocks'
-import { documentDetailsSchema, documentListSchema, type DocumentFilters } from './schema'
+import { documentDetailsSchema, documentPageSchema, searchResultSchema, type DocumentPreview } from './schema'
 
-export const pageSize = 10
+const batchSize = 200
+const maxBatches = 25
 
-export function fetchDocuments(filters: DocumentFilters, signal?: AbortSignal) {
-  if (env.VITE_API_MOCKS) return mockDocumentList(filters, pageSize, signal).then((data) => documentListSchema.parse(data))
+export async function fetchAllDocuments(signal?: AbortSignal) {
+  const documents: DocumentPreview[] = []
 
-  const params = new URLSearchParams()
-  if (filters.query) params.set('q', filters.query)
-  if (filters.importance) params.set('importance', filters.importance)
-  if (filters.type) params.set('type', filters.type)
-  params.set('page', String(filters.page))
-  params.set('page_size', String(pageSize))
+  for (let batch = 0; batch < maxBatches; batch += 1) {
+    const params = new URLSearchParams({ limit: String(batchSize), offset: String(batch * batchSize) })
+    const page = await request(`/api/v1/documents?${params}`, documentPageSchema, { signal })
+    documents.push(...page.items)
+    if (page.items.length < batchSize || documents.length >= page.total) break
+  }
 
-  return request(`/documents?${params}`, documentListSchema, { signal })
+  return documents
+}
+
+export async function searchDocuments(query: string, signal?: AbortSignal) {
+  const params = new URLSearchParams({ q: query, limit: '100' })
+  const data = await request(`/api/v1/search?${params}`, searchResultSchema, { signal })
+  return data.items
 }
 
 export function fetchDocument(id: string, signal?: AbortSignal) {
-  if (env.VITE_API_MOCKS) return mockDocumentDetails(id, signal).then((data) => documentDetailsSchema.parse(data))
-
-  return request(`/documents/${encodeURIComponent(id)}`, documentDetailsSchema, { signal })
+  return request(`/api/v1/documents/${encodeURIComponent(id)}`, documentDetailsSchema, { signal })
 }

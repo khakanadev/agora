@@ -1,11 +1,16 @@
 import { queryOptions } from '@tanstack/react-query'
-import { fetchDocument, fetchDocuments } from './api'
-import type { DocumentFilters } from './schema'
+import { fetchAllDocuments, fetchDocument, searchDocuments } from './api'
 
-export const documentsQuery = (filters: DocumentFilters) =>
+export const allDocumentsQuery = () =>
   queryOptions({
-    queryKey: ['documents', 'list', filters],
-    queryFn: ({ signal }) => fetchDocuments(filters, signal),
+    queryKey: ['documents', 'all'],
+    queryFn: ({ signal }) => fetchAllDocuments(signal),
+  })
+
+export const searchDocumentsQuery = (query: string) =>
+  queryOptions({
+    queryKey: ['documents', 'search', query],
+    queryFn: ({ signal }) => searchDocuments(query, signal),
     placeholderData: (previous) => previous,
   })
 
