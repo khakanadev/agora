@@ -1,4 +1,5 @@
-import { Tooltip } from '@astryxdesign/core/Tooltip'
+import { HoverCard } from '@astryxdesign/core/HoverCard'
+import { Text } from '@astryxdesign/core/Text'
 import { cn } from '@/lib/utils'
 import { importanceLabel, typeMeta } from './dictionaries'
 import type { DocumentType, Importance } from './schema'
@@ -31,21 +32,28 @@ export function ImportanceBadge({ importance }: { importance: Importance }) {
 export function TypeBadge({ type }: { type: DocumentType }) {
   const { label, description, icon: TypeIcon } = typeMeta[type]
   return (
-    <Tooltip
+    <HoverCard
+      label={label}
+      placement="below"
+      alignment="end"
+      delay={150}
+      hideDelay={100}
+      touchTrigger="none"
+      hasHoverIndication={false}
       content={
-        <span className="flex max-w-56 flex-col gap-0.5">
-          <span className="font-semibold">{label}</span>
-          <span className="opacity-80">{description}</span>
+        <span className="flex max-w-64 flex-col gap-0.5">
+          <Text>{label}</Text>
+          <Text type="supporting" color="secondary">
+            {description}
+          </Text>
         </span>
       }
-      hasHoverIndication={false}
-      touchTrigger="none"
     >
-      <span className="inline-grid size-[17px] place-items-center rounded-[3px] border border-brand-type-border bg-white text-brand-muted">
+      <span className="inline-grid size-[17px] place-items-center rounded-[3px] border border-brand-type-border bg-white text-brand-muted transition-colors hover:border-brand-control hover:bg-brand-type-bg hover:text-brand-accent">
         <TypeIcon aria-hidden className="size-[11px]" strokeWidth={2} />
         <span className="sr-only">{label}</span>
       </span>
-    </Tooltip>
+    </HoverCard>
   )
 }
 
