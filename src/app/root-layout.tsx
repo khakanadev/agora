@@ -1,13 +1,33 @@
-import { Outlet, ScrollRestoration } from 'react-router'
+import { useEffect } from 'react'
+import { LinkProvider } from '@astryxdesign/core/Link'
+import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { useServiceWorkerUpdate } from '@/shared/pwa/use-service-worker-update'
+import { RouterLink } from '@/shared/ui/router-link'
+import { AppHeader } from './app-header'
+import { BottomNav } from './bottom-nav'
 
 export function RootLayout() {
+  const { pathname } = useLocation()
   useServiceWorkerUpdate()
 
+  useEffect(() => {
+    document.querySelector<HTMLElement>('[data-page-title]')?.focus({ preventScroll: true })
+  }, [pathname])
+
   return (
-    <>
-      <Outlet />
+    <LinkProvider component={RouterLink}>
+      <a
+        href="#content"
+        className="sr-only z-50 rounded-md bg-background px-3 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+      >
+        Перейти к содержимому
+      </a>
+      <AppHeader />
+      <main id="content" className="pb-bottom-nav">
+        <Outlet />
+      </main>
+      <BottomNav />
       <ScrollRestoration />
-    </>
+    </LinkProvider>
   )
 }

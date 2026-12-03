@@ -1,0 +1,15 @@
+import { FileCheck, FilePenLine, FileText, type LucideIcon } from 'lucide-react'
+
+type NavigationItem = {
+  to: string
+  match: (pathname: string) => boolean
+  label: string
+  shortLabel: string
+  icon: LucideIcon
+}
+
+export const navigation: NavigationItem[] = [
+  { to: '/', match: (pathname) => pathname === '/' || pathname.startsWith('/documents/'), label: 'Новые документы', shortLabel: 'Документы', icon: FileText },
+  { to: '/check', match: (pathname) => pathname.startsWith('/check'), label: 'Проверить документ', shortLabel: 'Проверка', icon: FileCheck },
+  { to: '/draft', match: (pathname) => pathname.startsWith('/draft'), label: 'Генерация черновика', shortLabel: 'Черновик', icon: FilePenLine },
+]
