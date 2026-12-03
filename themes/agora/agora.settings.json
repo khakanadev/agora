@@ -1,0 +1,31 @@
+{
+  "name": "agora",
+  "like": "neutral",
+  "mode": "light-only",
+  "settings": [
+    {
+      "thing": "accent",
+      "value": "#1951fc",
+      "source": "dial"
+    },
+    {
+      "thing": "--color-accent",
+      "value": "#1951fc",
+      "source": "token"
+    },
+    {
+      "thing": "font",
+      "value": "Geist Variable",
+      "source": "dial",
+      "on": "body"
+    },
+    {
+      "thing": "font",
+      "value": "Geist Variable",
+      "source": "dial",
+      "on": "heading"
+    }
+  ],
+  "lifted": [],
+  "palette": "6647f5d0b417acae484e174095f8598b000c56fc9b9e5875850bc018d81325e1"
+}
