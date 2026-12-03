@@ -43,7 +43,7 @@ themes/agora/     исходник темы для theme editor
 ## Данные
 
 - Каждый ответ сервера проходит через zod-схему (`request(path, schema)`), тип выводится из схемы.
-- `env` валидируется zod при старте: `VITE_API_URL`, `VITE_WS_URL`. Образец — `.env.example`.
+- `env` валидируется zod при старте. Токен и адрес бэка — в `.env.local` для прокси Vite (см. backend.md). Образец — `.env.example`.
 - Query-ключи — массивы с префиксом фичи: `['summary', id, mode]`.
 - 4xx не ретраим, остальное — до 2 повторов (настроено в `query-client.ts`).
 - У каждого сетевого экрана четыре состояния: loading (Skeleton), error (сообщение + повтор), empty (объяснение + действие), success.
