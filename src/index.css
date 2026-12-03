@@ -35,6 +35,7 @@
   --color-brand-primary: var(--brand-primary);
   --color-brand-control: var(--brand-control);
   --color-brand-muted: var(--brand-muted);
+  --color-brand-alert: var(--brand-alert);
   --color-brand-nav-idle: var(--brand-nav-idle);
   --color-brand-row-bg: var(--brand-row-bg);
   --color-brand-row-selected-bg: var(--brand-row-selected-bg);

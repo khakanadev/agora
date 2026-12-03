@@ -1,6 +1,7 @@
 import { NavLink, useLocation } from 'react-router'
 import logo from '@/assets/agora.svg'
 import { brand } from '@/config/brand'
+import { NewDocumentsBell } from '@/features/documents/new-documents-bell'
 import { cn } from '@/lib/utils'
 import { navigation } from './navigation'
 
@@ -51,6 +52,10 @@ export function AppHeader() {
             })}
           </ul>
         </nav>
+
+        <div className="ml-auto">
+          <NewDocumentsBell />
+        </div>
       </div>
     </header>
   )

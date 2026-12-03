@@ -8,6 +8,7 @@ export const brand = {
     primary: '#4368f3',
     control: '#5e7ff4',
     muted: '#a3a3a3',
+    alert: '#e5484d',
     'nav-idle': '#5c5c5c',
     'row-bg': '#fafcff',
     'row-selected-bg': '#edf3fe',
