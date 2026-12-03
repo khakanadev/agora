@@ -30,6 +30,8 @@ export const documentPreviewSchema = z.object({
 export const documentListSchema = z.object({
   items: z.array(documentPreviewSchema),
   total: z.number().int().nonnegative(),
+  page: z.number().int().positive(),
+  pageSize: z.number().int().positive(),
   newCount: z.number().int().nonnegative(),
 })
 
@@ -47,4 +49,5 @@ export type DocumentFilters = {
   query: string
   importance: Importance | null
   type: DocumentType | null
+  page: number
 }

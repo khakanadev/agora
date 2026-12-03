@@ -81,21 +81,32 @@ const source = {
   url: 'http://pravo.gov.ru/',
 }
 
-const documents: DocumentDetails[] = seeds.map((seed, index) => ({
-  id: `doc-${index + 1}`,
-  title: seed.title,
-  publishedAt: `2026-12-${String(3 - Math.floor(index / 4)).padStart(2, '0')}`,
-  importance: seed.importance,
-  type: seed.type,
-  summary: seed.summary,
-  source,
-  fullSummary: [
-    seed.summary,
-    'Что меняется: уточнены сроки, порядок взаимодействия с органами власти и форма отчётности. Часть процедур переводится в электронный вид.',
-    'Кого касается: органы местного самоуправления, юридические лица и индивидуальные предприниматели, чья деятельность попадает под действие документа.',
-    'Что сделать: проверить внутренние регламенты и договоры на соответствие новым требованиям до вступления документа в силу.',
-  ].join('\n\n'),
-}))
+const totalDocuments = 59
+const rounds = Math.ceil(totalDocuments / seeds.length)
+
+const documents: DocumentDetails[] = Array.from({ length: rounds }, () => seeds)
+  .flat()
+  .slice(0, totalDocuments)
+  .map((seed, index) => ({
+    id: `doc-${index + 1}`,
+    title: seed.title,
+    publishedAt: publishedAt(index),
+    importance: seed.importance,
+    type: seed.type,
+    summary: seed.summary,
+    source,
+    fullSummary: [
+      seed.summary,
+      'Что меняется: уточнены сроки, порядок взаимодействия с органами власти и форма отчётности. Часть процедур переводится в электронный вид.',
+      'Кого касается: органы местного самоуправления, юридические лица и индивидуальные предприниматели, чья деятельность попадает под действие документа.',
+      'Что сделать: проверить внутренние регламенты и договоры на соответствие новым требованиям до вступления документа в силу.',
+    ].join('\n\n'),
+  }))
+
+function publishedAt(index: number) {
+  const date = new Date(2026, 11, 3 - Math.floor(index / 4))
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}
 
 function delay(ms: number, signal?: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
@@ -107,16 +118,23 @@ function delay(ms: number, signal?: AbortSignal) {
   })
 }
 
-export async function mockDocumentList(filters: DocumentFilters, signal?: AbortSignal): Promise<DocumentList> {
+export async function mockDocumentList(filters: DocumentFilters, pageSize: number, signal?: AbortSignal): Promise<DocumentList> {
   await delay(400, signal)
   const needle = filters.query.trim().toLowerCase()
-  const items = documents
+  const matched = documents
     .filter((document) => document.title.toLowerCase().includes(needle))
     .filter((document) => !filters.importance || document.importance === filters.importance)
     .filter((document) => !filters.type || document.type === filters.type)
     .map(({ fullSummary: _fullSummary, ...preview }) => preview)
+  const start = (filters.page - 1) * pageSize
 
-  return { items, total: items.length, newCount: 59 }
+  return {
+    items: matched.slice(start, start + pageSize),
+    total: matched.length,
+    page: filters.page,
+    pageSize,
+    newCount: documents.length,
+  }
 }
 
 export async function mockDocumentDetails(id: string, signal?: AbortSignal): Promise<DocumentDetails> {

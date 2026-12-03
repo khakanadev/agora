@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
 import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { useMediaQuery } from '@astryxdesign/core/hooks'
@@ -14,9 +14,11 @@ import { DocumentRow } from '@/features/documents/document-row'
 import { FilterMenu } from '@/features/documents/filter-menu'
 import { documentsQuery } from '@/features/documents/queries'
 import type { DocumentPreview } from '@/features/documents/schema'
+import { cn } from '@/lib/utils'
 import { media } from '@/shared/lib/breakpoints'
 import { plural } from '@/shared/lib/format'
 import { useDebouncedValue } from '@/shared/lib/use-debounced-value'
+import { Pagination } from '@/shared/ui/pagination'
 
 type SheetState = { fromList?: boolean } | null
 
@@ -29,16 +31,20 @@ export function DocumentsPage() {
   const query = searchParams.get('q') ?? ''
   const importanceParam = searchParams.get('importance')
   const typeParam = searchParams.get('type')
+  const pageParam = Number(searchParams.get('page'))
+  const page = Number.isInteger(pageParam) && pageParam > 0 ? pageParam : 1
   const filters = {
     query,
     importance: isImportance(importanceParam) ? importanceParam : null,
     type: isDocumentType(typeParam) ? typeParam : null,
+    page,
   }
   const hasFilters = Boolean(filters.query || filters.importance || filters.type)
 
   const [search, setSearch] = useState(query)
   const debouncedSearch = useDebouncedValue(search.trim(), 300)
-  const { data, isPending, isError, refetch, isRefetching } = useQuery(documentsQuery(filters))
+  const { data, isPending, isError, isPlaceholderData, refetch, isRefetching } = useQuery(documentsQuery(filters))
+  const listRef = useRef<HTMLElement>(null)
 
   const items = data?.items ?? []
   const selectedParam = searchParams.get('doc')
@@ -54,7 +60,34 @@ export function DocumentsPage() {
     )
 
   const setParam = (key: string, value: string | null) =>
-    updateParams((params) => (value ? params.set(key, value) : params.delete(key)))
+    updateParams((params) => {
+      if (value) params.set(key, value)
+      else params.delete(key)
+      if (key !== 'page' && key !== 'doc') params.delete('page')
+    })
+
+  const changePage = (next: number) => {
+    updateParams((params) => {
+      if (next > 1) params.set('page', String(next))
+      else params.delete('page')
+      params.delete('doc')
+    })
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    listRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
+  }
+
+  useEffect(() => {
+    if (!data || data.items.length > 0 || page === 1) return
+    const lastPage = Math.max(1, Math.ceil(data.total / data.pageSize))
+    setSearchParams(
+      (params) => {
+        if (lastPage > 1) params.set('page', String(lastPage))
+        else params.delete('page')
+        return params
+      },
+      { replace: true },
+    )
+  }, [data, page, setSearchParams])
 
   useEffect(() => {
     if (debouncedSearch === query) return
@@ -62,6 +95,7 @@ export function DocumentsPage() {
       (params) => {
         if (debouncedSearch) params.set('q', debouncedSearch)
         else params.delete('q')
+        params.delete('page')
         return params
       },
       { replace: true, state: location.state },
@@ -90,6 +124,7 @@ export function DocumentsPage() {
       params.delete('q')
       params.delete('importance')
       params.delete('type')
+      params.delete('page')
     })
   }
 
@@ -133,7 +168,11 @@ export function DocumentsPage() {
       </div>
 
       <div className="mt-5 flex items-start gap-5">
-        <section aria-label="Список документов" className="min-w-0 flex-1 lg:max-w-[924px]">
+        <section
+          ref={listRef}
+          aria-label="Список документов"
+          className="min-w-0 flex-1 scroll-mt-4 lg:max-w-[924px]"
+        >
           {isPending ? (
             <RowsSkeleton />
           ) : isError ? (
@@ -159,13 +198,22 @@ export function DocumentsPage() {
               />
             )
           ) : (
-            <ul className="flex flex-col gap-2">
-              {items.map((document) => (
-                <li key={document.id}>
-                  <DocumentRow document={document} isSelected={document.id === selected?.id} onSelect={selectDocument} />
-                </li>
-              ))}
-            </ul>
+            <div className="flex flex-col gap-5">
+              <ul className={cn('flex flex-col gap-2 transition-opacity', isPlaceholderData && 'opacity-60')}>
+                {items.map((document) => (
+                  <li key={document.id}>
+                    <DocumentRow document={document} isSelected={document.id === selected?.id} onSelect={selectDocument} />
+                  </li>
+                ))}
+              </ul>
+              <Pagination
+                page={data.page}
+                pageSize={data.pageSize}
+                totalItems={data.total}
+                onChange={changePage}
+                isPending={isPlaceholderData}
+              />
+            </div>
           )}
         </section>
 
