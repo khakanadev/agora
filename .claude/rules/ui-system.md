@@ -19,7 +19,7 @@
 
 ## Тема
 
-- Тема `agora` создана theme editor на базе neutral: акцент `#1951fc`, шрифт Geist Variable (у Figtree нет кириллицы), только светлый режим.
+- Тема `agora` создана theme editor на базе neutral: акцент `#2b52f3` (Figma), шрифт Inter Variable (кириллица есть, у Figtree её нет), фон белый, только светлый режим.
 - Менять тему только через editor: `npx astryx experimental theme editor set agora <что> <значение>` или `editor how "<что нужно>"`, затем `editor show agora --png` и посмотреть картинки. Руками `src/themes/**` и `src/astryx-themes.ts` не трогаем.
 - Подключение в `src/app/providers.tsx`: `<Theme theme={themes[defaultThemeSlug]} mode={themeModes[defaultThemeSlug] ?? 'system'}>` → `LayerProvider` → `QueryClientProvider`.
 - На `<html>` в `index.html` заранее стоят `data-theme="light" data-astryx-theme="agora"`, чтобы не было вспышки; корневой Theme потом поддерживает их сам, поэтому токены доходят и до порталов.
@@ -57,7 +57,7 @@
 
 Своих значений цветов в `:root` не объявляем. Имена токенов Astryx (`--color-*`, `--radius-*`, `--spacing-*`) не переопределяем.
 
-Проверено в браузере: Astryx Button с паддингом и фоном `#1951fc`, `--primary` резолвится в акцент, шторка shadcn берёт фон, рамку и радиус из токенов, фокус уходит в шторку и возвращается на триггер.
+Проверено в браузере: Astryx Button с паддингом и фоном акцента, `--primary` резолвится в акцент, шторка shadcn берёт фон, рамку и радиус из токенов, фокус уходит в шторку и возвращается на триггер.
 
 ## Источники
 
