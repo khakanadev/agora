@@ -35,6 +35,19 @@ export const draftProfileSchema = z
 
 export const draftProfilesSchema = z.array(draftProfileSchema)
 
+export const draftSubtypesSchema = z.array(
+  z
+    .object({
+      id: z.string(),
+      label: z.string(),
+      short_label: text,
+      priority: z.enum(['core', 'extended']).nullish().catch(null),
+    })
+    .transform((subtype) => ({ id: subtype.id, label: subtype.label, shortLabel: subtype.short_label ?? subtype.label, isCore: subtype.priority !== 'extended' })),
+)
+
+export type DraftSubtype = z.infer<typeof draftSubtypesSchema>[number]
+
 export type DraftProfile = z.infer<typeof draftProfileSchema>
 
 const legalBaseSchema = z.object({
@@ -139,6 +152,7 @@ export const draftSchema = z
     issuer: z.string(),
     payload: draftDocumentSchema,
     pdf_url: text,
+    docx_url: text,
     updated_at: z.string(),
   })
   .transform((draft) => ({
@@ -149,6 +163,7 @@ export const draftSchema = z
     title: draft.title ?? draft.payload.title,
     issuer: draft.issuer,
     pdfUrl: draft.pdf_url,
+    docxUrl: draft.docx_url,
     updatedAt: draft.updated_at,
     place: draft.payload.place,
     preamble: draft.payload.preamble,
@@ -212,6 +227,7 @@ export type DraftFields = Requisites & {
 
 export type DraftRequest = {
   type: DraftType
+  subtype: string | null
   fields: DraftFields
   exampleText?: string
 }

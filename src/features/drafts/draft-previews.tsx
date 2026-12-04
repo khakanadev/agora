@@ -56,7 +56,7 @@ export function DraftPreviews({ state }: { state: PreviewState }) {
         <p aria-live="polite" className="text-ui text-brand-muted">
           {pendingLabel ?? (draft && `Версия ${draft.version} · ${statusLabels[draft.status] ?? draft.status}`)}
         </p>
-        {state.kind === 'ready' && <DraftDownloadMenu draft={state.draft} profile={state.profile} />}
+        {state.kind === 'ready' && <DraftDownloadMenu draft={state.draft} />}
       </div>
     </section>
   )
@@ -99,7 +99,7 @@ function Missing({ children = 'не заполнено' }: { children?: string }
 
 function ActSheet({ draft, profile }: { draft: Draft; profile: DraftProfile | undefined }) {
   return (
-    <div className="flex flex-col gap-2 text-ui-sm text-black">
+    <div className="flex flex-col gap-2 text-ui-sm text-brand-ink">
       <header className="flex flex-col items-center gap-1 text-center">
         <p className="text-ui-sm font-semibold uppercase">{draft.issuer}</p>
         {profile && <p className="text-ui font-bold tracking-[0.2em]">{profile.printedKind}</p>}
@@ -144,7 +144,7 @@ function ActSheet({ draft, profile }: { draft: Draft; profile: DraftProfile | un
 
 function BasesSheet({ draft }: { draft: Draft }) {
   return (
-    <div className="flex flex-col gap-3 text-ui-sm text-black">
+    <div className="flex flex-col gap-3 text-ui-sm text-brand-ink">
       {draft.legalBases.length === 0 && <p className="text-ui-sm text-brand-muted">Правовые основания в проекте пока не заполнены.</p>}
       {draft.legalContext && (
         <section aria-label="Проверка правовых оснований" className="flex flex-col gap-2">
@@ -184,7 +184,7 @@ function NoteSheet({ draft }: { draft: Draft }) {
   const executor = [draft.executor.name, draft.executor.phone, draft.executor.department].filter(Boolean).join(', ')
 
   return (
-    <div className="flex flex-col gap-2 text-ui-sm text-black">
+    <div className="flex flex-col gap-2 text-ui-sm text-brand-ink">
       <p className="text-ui-sm text-center font-semibold">{draft.note.title ?? 'Пояснительная записка'}</p>
       {draft.note.checks.length > 0 ? (
         <ul className="flex list-disc flex-col gap-1 pl-3.5">

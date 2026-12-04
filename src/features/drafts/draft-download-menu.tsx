@@ -3,17 +3,17 @@ import { useToast } from '@astryxdesign/core/Toast'
 import { useMutation } from '@tanstack/react-query'
 import { ChevronDown, Download, LoaderCircle } from 'lucide-react'
 import { downloadDraft, type DraftFormat } from './draft-download'
-import type { Draft, DraftProfile } from './schema'
+import type { Draft } from './schema'
 
 const formats: { id: DraftFormat; label: string }[] = [
   { id: 'pdf', label: 'PDF' },
   { id: 'docx', label: 'Word (DOCX)' },
 ]
 
-export function DraftDownloadMenu({ draft, profile }: { draft: Draft; profile: DraftProfile | undefined }) {
+export function DraftDownloadMenu({ draft }: { draft: Draft }) {
   const showToast = useToast()
   const download = useMutation({
-    mutationFn: (format: DraftFormat) => downloadDraft(draft, profile, format),
+    mutationFn: (format: DraftFormat) => downloadDraft(draft, format),
     onError: (error) => showToast({ uniqueID: `draft-download-${draft.id}`, body: error instanceof Error ? error.message : 'Не удалось скачать файл' }),
   })
 

@@ -1,7 +1,6 @@
 import { LoaderCircle, PanelLeftClose, PanelLeftOpen, Paperclip, Sparkles, X } from 'lucide-react'
 import { useId, useRef, type ComponentProps, type FormEvent, type ReactNode, type RefObject } from 'react'
 import { cn } from '@/lib/utils'
-import type { DraftTemplate } from './dictionaries'
 import { DraftTemplateMenu } from './draft-template-menu'
 import { DraftTypeMenu } from './draft-type-menu'
 import type { DraftFields, DraftType } from './schema'
@@ -17,7 +16,8 @@ type DraftFormProps = {
   onTypeChange: (type: DraftType) => void
   fields: DraftFields
   onFieldsChange: (fields: Partial<DraftFields>) => void
-  onTemplate: (template: DraftTemplate) => void
+  subtype: string | null
+  onSubtypeChange: (subtype: string | null) => void
   exampleName?: string
   onExample: (file: File) => void
   onRemoveExample: () => void
@@ -45,7 +45,7 @@ const requisites = [
 ] as const
 
 export function DraftForm(props: DraftFormProps) {
-  const { toolbar, isPanelOpen, onPanelOpenChange, type, onTypeChange, fields, onFieldsChange, onTemplate, exampleName, onExample, onRemoveExample, isPending, progress, notice, invalid, onSubmit, fieldRefs, typeTriggerRef } = props
+  const { toolbar, isPanelOpen, onPanelOpenChange, type, onTypeChange, fields, onFieldsChange, subtype, onSubtypeChange, exampleName, onExample, onRemoveExample, isPending, progress, notice, invalid, onSubmit, fieldRefs, typeTriggerRef } = props
   const noticeId = useId()
   const fileRef = useRef<HTMLInputElement>(null)
   const panelId = useId()
@@ -97,7 +97,7 @@ export function DraftForm(props: DraftFormProps) {
                 aria-invalid={invalid.includes(part.key) || undefined}
                 aria-describedby={notice ? noticeId : undefined}
                 className={cn(
-                  'min-h-28 w-full resize-y rounded-[10px] border bg-brand-row-bg px-[15px] py-3 text-base text-black outline-none transition-colors placeholder:text-brand-muted focus:ring-2 focus:ring-brand-row-border lg:min-h-0 lg:resize-none lg:text-ui-md',
+                  'min-h-28 w-full resize-y rounded-[10px] border bg-brand-row-bg px-[15px] py-3 text-base text-brand-ink outline-none transition-colors placeholder:text-brand-muted focus:ring-2 focus:ring-brand-row-border lg:min-h-0 lg:resize-none lg:text-ui-md',
                   invalid.includes(part.key) ? 'border-brand-alert' : 'border-brand-control',
                   part.rows,
                 )}
@@ -109,7 +109,7 @@ export function DraftForm(props: DraftFormProps) {
             <button
               type="submit"
               aria-disabled={isPending}
-              className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-brand-primary text-ui font-semibold text-white transition-colors hover:bg-brand-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-disabled:cursor-progress aria-disabled:opacity-80"
+              className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-brand-primary text-ui font-semibold text-white transition-colors hover:bg-brand-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-disabled:cursor-progress aria-disabled:opacity-80"
             >
               {isPending ? (
                 <LoaderCircle aria-hidden className="size-4 shrink-0 motion-safe:animate-spin" strokeWidth={2.25} />
@@ -125,7 +125,7 @@ export function DraftForm(props: DraftFormProps) {
             )}
             {exampleName && (
               <p className="flex items-center gap-1.5 text-ui text-brand-nav-idle">
-                Пример: <span className="min-w-0 truncate text-black">{exampleName}</span>
+                Пример: <span className="min-w-0 truncate text-brand-ink">{exampleName}</span>
                 <button type="button" disabled={isPending} onClick={onRemoveExample} aria-label="Убрать пример" className="inline-flex size-11 items-center justify-center rounded-[4px] text-brand-muted hover:text-brand-ink lg:size-6">
                   <X aria-hidden className="size-3.5" />
                 </button>
@@ -155,7 +155,7 @@ export function DraftForm(props: DraftFormProps) {
               onChange={(event) => onFieldsChange({ title: event.target.value })}
             />
             <DraftTypeMenu isDisabled={isPending} value={type} onChange={onTypeChange} triggerRef={typeTriggerRef} />
-            <DraftTemplateMenu isDisabled={isPending} onSelect={onTemplate} />
+            <DraftTemplateMenu type={type} value={subtype} onChange={onSubtypeChange} isDisabled={isPending} />
             <input
               ref={fileRef}
               type="file"
@@ -226,7 +226,7 @@ function Field({ label, isRequired = false, isInvalid = false, className, ...pro
         aria-required={isRequired || undefined}
         aria-invalid={isInvalid || undefined}
         className={cn(
-          'h-11 w-full rounded-[10px] border bg-brand-divider px-3.5 text-base text-black outline-none transition-colors focus:border-brand-control focus:bg-white lg:h-10 lg:text-ui',
+          'h-11 w-full rounded-[10px] border bg-brand-divider px-3.5 text-base text-brand-ink outline-none transition-colors focus:border-brand-control focus:bg-white lg:h-10 lg:text-ui',
           isFilled && 'pt-3.5',
           isInvalid ? 'border-brand-alert' : 'border-transparent',
           className,

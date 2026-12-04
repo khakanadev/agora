@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
-import { fetchDraft, fetchDraftProfiles, fetchRecentDrafts } from './api'
+import { fetchDraft, fetchDraftProfiles, fetchDraftSubtypes, fetchRecentDrafts } from './api'
+import type { DraftType } from './schema'
 
 export const draftProfilesQuery = () =>
   queryOptions({
@@ -18,4 +19,12 @@ export const recentDraftsQuery = () =>
   queryOptions({
     queryKey: ['drafts', 'recent'],
     queryFn: ({ signal }) => fetchRecentDrafts(signal),
+  })
+
+export const draftSubtypesQuery = (type: DraftType | null) =>
+  queryOptions({
+    queryKey: ['drafts', 'subtypes', type],
+    queryFn: ({ signal }) => (type ? fetchDraftSubtypes(type, signal) : Promise.resolve([])),
+    enabled: type !== null,
+    staleTime: Infinity,
   })

@@ -1,23 +1,28 @@
 import { z } from 'zod'
 import { runDraft, type DraftProgressHandler } from './draft-socket'
 import { ApiError, request } from '@/shared/api/http'
-import { draftListSchema, draftProfilesSchema, draftSchema, type DraftRequest } from './schema'
+import { draftListSchema, draftProfilesSchema, draftSchema, draftSubtypesSchema, type DraftRequest, type DraftType } from './schema'
 
 export function fetchDraftProfiles(signal?: AbortSignal) {
   return request('/api/v1/drafts/templates', draftProfilesSchema, { signal })
+}
+
+export function fetchDraftSubtypes(type: DraftType, signal?: AbortSignal) {
+  return request(`/api/v1/drafts/templates/subtypes?document_type=${encodeURIComponent(type)}`, draftSubtypesSchema, { signal })
 }
 
 export function fetchDraft(id: string, signal?: AbortSignal) {
   return request(`/api/v1/drafts/${encodeURIComponent(id)}`, draftSchema, { signal })
 }
 
-export function createDraft({ type, fields, exampleText }: DraftRequest, onProgress?: DraftProgressHandler) {
+export function createDraft({ type, subtype, fields, exampleText }: DraftRequest, onProgress?: DraftProgressHandler) {
   const optional = (value: string) => value.trim() || undefined
 
   return runDraft({
     action: 'generate',
     payload: {
       document_type: type,
+      subtype: subtype ?? undefined,
       title: optional(fields.title),
       document_date: optional(fields.date),
       preamble: fields.preamble.trim(),

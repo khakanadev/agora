@@ -1,6 +1,5 @@
 import { env } from '@/shared/config/env'
-import { buildDraftDocx } from './draft-docx'
-import type { Draft, DraftProfile } from './schema'
+import type { Draft } from './schema'
 
 export type DraftFormat = 'pdf' | 'docx'
 
@@ -18,16 +17,13 @@ function save(blob: Blob, name: string) {
   URL.revokeObjectURL(url)
 }
 
-async function fetchPdf(draft: Draft) {
-  const path = draft.pdfUrl ?? `/api/v1/drafts/${encodeURIComponent(draft.id)}/pdf`
+const formatLabel: Record<DraftFormat, string> = { pdf: 'PDF', docx: 'Word' }
+
+export async function downloadDraft(draft: Draft, format: DraftFormat) {
+  const path = (format === 'pdf' ? draft.pdfUrl : draft.docxUrl) ?? `/api/v1/drafts/${encodeURIComponent(draft.id)}/${format}`
   const url = new URL(path, env.VITE_API_URL ?? window.location.origin)
   url.searchParams.set('version', String(draft.version))
   const response = await fetch(url).catch(() => null)
-  if (!response?.ok) throw new Error('Не удалось получить PDF с сервера')
-  return response.blob()
-}
-
-export async function downloadDraft(draft: Draft, profile: DraftProfile | undefined, format: DraftFormat) {
-  const blob = format === 'pdf' ? await fetchPdf(draft) : await buildDraftDocx(draft, profile)
-  save(blob, fileName(draft, format))
+  if (!response?.ok) throw new Error(`Не удалось получить ${formatLabel[format]} с сервера`)
+  save(await response.blob(), fileName(draft, format))
 }

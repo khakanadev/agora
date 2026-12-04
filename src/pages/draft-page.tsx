@@ -42,6 +42,7 @@ export function DraftPage() {
   const navigate = useNavigate()
   const [fields, setFields] = useState(() => initialFields(searchParams.get('prompt')))
   const [invalid, setInvalid] = useState<DraftFieldKey[]>([])
+  const [subtype, setSubtype] = useState<string | null>(null)
   const [isPanelOpen, setPanelOpen] = useState(true)
   const [instruction, setInstruction] = useState('')
   const [progress, setProgress] = useState('')
@@ -70,6 +71,7 @@ export function DraftPage() {
       void refreshRecent()
       if (!mounted.current) return
       setFields((current) => ({ ...current, title: '', date: '', preamble: '', body: '', conclusion: '' }))
+      setSubtype(null)
       setExample(null)
       setSearchParams((params) => {
         params.set('draft', created.id)
@@ -109,6 +111,7 @@ export function DraftPage() {
 
   const changeType = (next: DraftType) => {
     if (isPending) return
+    if (next !== type) setSubtype(null)
     setNotice(null)
     setSearchParams(
       (params) => {
@@ -140,7 +143,7 @@ export function DraftPage() {
       else if (missing[0]) fieldRefs.current[missing[0]]?.focus()
       return
     }
-    generate.mutate({ type, fields, exampleText: example?.text })
+    generate.mutate({ type, subtype, fields, exampleText: example?.text })
   }
 
   const submitRevision = () => {
@@ -253,7 +256,8 @@ export function DraftPage() {
           onTypeChange={changeType}
           fields={fields}
           onFieldsChange={changeFields}
-          onTemplate={(template) => changeFields({ title: template.title, preamble: template.preamble, body: template.body, conclusion: template.conclusion })}
+          subtype={subtype}
+          onSubtypeChange={setSubtype}
           exampleName={example?.filename}
           onExample={(file) => {
             if (!/\.(pdf|docx|txt|md)$/i.test(file.name) || file.size === 0) {
