@@ -14,8 +14,9 @@ import { draftProfilesQuery, draftQuery, recentDraftsQuery } from '@/features/dr
 import { draftContentKey, instructionLimits, isDraftType, type Draft, type DraftFields, type DraftRequest, type DraftType } from '@/features/drafts/schema'
 import { ApiError } from '@/shared/api/http'
 import { haptic } from '@/shared/platform/platform'
+import { looksLikeNonsense } from '@/shared/text/nonsense'
 
-const partMin = 10
+const partMin = 3
 
 const fieldNames: Partial<Record<DraftFieldKey, string>> = {
   title: 'название акта',
@@ -146,6 +147,15 @@ export function DraftPage() {
       else if (missing[0]) fieldRefs.current[missing[0]]?.focus()
       return
     }
+    const nonsense = (['title', 'preamble', 'body', 'conclusion'] as const).filter((key) => looksLikeNonsense(fields[key]))
+    const [firstNonsense] = nonsense
+    if (firstNonsense) {
+      setInvalid(nonsense)
+      setNotice(`Перепишите ${nonsense.map((key) => fieldNames[key]).join(', ')}: текст похож на случайный набор букв.`)
+      if (!isPanelOpen && nonsense.includes('title')) flushSync(() => changePanelOpen(true))
+      fieldRefs.current[firstNonsense]?.focus()
+      return
+    }
     generate.mutate({ type, subtype, fields, exampleText: example?.text })
   }
 
@@ -153,6 +163,11 @@ export function DraftPage() {
     if (!draftId) return
     if (instruction.trim().length < instructionLimits.min) {
       setNotice('Опишите, что изменить в черновике')
+      instructionRef.current?.focus()
+      return
+    }
+    if (looksLikeNonsense(instruction)) {
+      setNotice('Текст похож на случайный набор букв. Опишите, что изменить в черновике')
       instructionRef.current?.focus()
       return
     }
