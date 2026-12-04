@@ -54,6 +54,6 @@ export function analyzePendingDocuments() {
 }
 
 export async function fetchDocumentsTotal(signal?: AbortSignal) {
-  const data = await request('/api/v1/metrics', z.object({ documents_total: z.number().int() }), { signal })
-  return data.documents_total
+  const data = await request('/api/v1/documents/stats', z.object({ total: z.number().int() }), { signal })
+  return data.total
 }

@@ -4,16 +4,18 @@ import { EmptyState } from '@astryxdesign/core/EmptyState'
 import { Icon } from '@astryxdesign/core/Icon'
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl'
 import { Skeleton } from '@astryxdesign/core/Skeleton'
+import { useMediaQuery } from '@astryxdesign/core/hooks'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowLeft, ExternalLink, FileX } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router'
 import { ImportanceChip, TypeChip } from '@/features/documents/badges'
 import { SummaryStatus } from '@/features/documents/summary-status'
-import { SummaryText } from '@/features/documents/summary-text'
+import { SummaryText } from '@/shared/ui/summary-text'
 import { useSummary } from '@/features/documents/use-summary'
 import { documentQuery } from '@/features/documents/queries'
 import type { DocumentDetails } from '@/features/documents/schema'
 import { ApiError } from '@/shared/api/http'
+import { media } from '@/shared/lib/breakpoints'
 import { formatDate } from '@/shared/lib/format'
 
 type SummaryMode = 'short' | 'full'
@@ -23,6 +25,7 @@ export function DocumentPage() {
   const navigate = useNavigate()
   const [mode, setMode] = useState<SummaryMode>('full')
   const query = useQuery(documentQuery(id))
+  const isDesktop = useMediaQuery(media.desktop)
   const { isError, error, refetch, isRefetching } = query
   const data = query.data
 
@@ -33,7 +36,7 @@ export function DocumentPage() {
       <button
         type="button"
         onClick={goBack}
-        className="mt-3 inline-flex items-center gap-1.5 rounded-sm text-ui text-brand-muted transition-colors hover:text-brand-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring lg:mt-5"
+        className="mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-sm text-ui text-brand-muted lg:mt-5 lg:min-h-0 transition-colors hover:text-brand-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
       >
         <ArrowLeft aria-hidden className="size-4" />
         Новые документы
@@ -64,7 +67,7 @@ export function DocumentPage() {
           </div>
         ) : (
           <div className="flex flex-col gap-4">
-            <h1 tabIndex={-1} data-page-title className="text-base leading-6 font-semibold text-black outline-none">
+            <h1 tabIndex={-1} data-page-title className="text-base leading-6 font-semibold text-brand-ink outline-none">
               {data.title}
             </h1>
             <p className="text-ui text-brand-muted">{documentMeta(data).join(' · ')}</p>
@@ -76,7 +79,7 @@ export function DocumentPage() {
             )}
             <SegmentedControl
               label="Вид пересказа"
-              size="sm"
+              size={isDesktop ? 'sm' : 'lg'}
               value={mode}
               onChange={(value) => setMode(value === 'short' ? 'short' : 'full')}
             >
@@ -89,7 +92,7 @@ export function DocumentPage() {
                 href={data.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-[30px] w-full items-center justify-center gap-2 rounded-[4px] bg-brand-primary text-ui-sm font-medium text-white transition-colors hover:bg-brand-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:w-[293px]"
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[4px] bg-brand-primary lg:h-[30px] text-ui-sm font-medium text-white transition-colors hover:bg-brand-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:w-[293px]"
               >
                 <ExternalLink aria-hidden className="size-3.5" />
                 Открыть первоисточник
@@ -105,7 +108,7 @@ export function DocumentPage() {
 function DocumentSummary({ document, mode }: { document: DocumentDetails; mode: SummaryMode }) {
   const summary = useSummary(document)
   if (summary.state !== 'ready') return <SummaryStatus state={summary.state} onRetry={summary.retry} isRetrying={summary.isRetrying} lines={8} />
-  if (mode === 'short') return <p className="text-ui text-black">{document.summary}</p>
+  if (mode === 'short') return <p className="text-ui text-brand-ink">{document.summary}</p>
   return <SummaryText text={document.fullSummary ?? document.summary ?? ''} />
 }
 
