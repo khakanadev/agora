@@ -4,6 +4,7 @@ import { formatDate } from '@/shared/lib/format'
 import { actStatusLabel, severityLabel } from './levels'
 import type { ReportIssue } from './report-details'
 import type { CheckFinding, CheckRecommendation, CheckReference, CheckReport } from './schema'
+import { withoutServiceCodes } from './service-codes'
 
 
 
@@ -43,13 +44,13 @@ function FindingBody({ finding }: { finding: CheckFinding }) {
   return (
     <>
       <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="font-semibold text-brand-ink">{finding.title}</span>
+        <span className="font-semibold text-brand-ink">{withoutServiceCodes(finding.title)}</span>
         <span className={cn('inline-flex items-center gap-1.5 text-ui-sm font-medium', tone.text)}>
           <span aria-hidden className={cn('size-1.5 rounded-full', tone.dot)} />
           {severityLabel[finding.severity]}
         </span>
       </p>
-      {finding.explanation && <p className="text-ui text-brand-nav-idle">{finding.explanation}</p>}
+      {finding.explanation && <p className="text-ui text-brand-nav-idle">{withoutServiceCodes(finding.explanation)}</p>}
       {quote && (
         <figure className="border-l-2 border-brand-divider pl-3">
           <blockquote className="line-clamp-2 text-ui text-brand-nav-idle italic">{quote.quote.replace(/\s+/g, ' ').trim()}</blockquote>
@@ -70,8 +71,8 @@ function FixBlock({ finding, recommendations }: { finding: CheckFinding | null; 
       {items.map((recommendation, index) =>
         recommendation ? (
           <div key={recommendation.id} className="flex flex-col gap-1">
-            <p className="text-ui font-medium text-brand-ink">{recommendation.action}</p>
-            {recommendation.rationale && <p className="text-ui text-brand-nav-idle">{recommendation.rationale}</p>}
+            <p className="text-ui font-medium text-brand-ink">{withoutServiceCodes(recommendation.action)}</p>
+            {recommendation.rationale && <p className="text-ui text-brand-nav-idle">{withoutServiceCodes(recommendation.rationale)}</p>}
             {recommendation.suggested_text && (
               <blockquote className="mt-1 rounded-[6px] border-l-2 border-brand-low-border bg-white px-3 py-2 text-ui text-brand-ink">
                 <span className="mb-0.5 block text-ui-sm text-brand-muted">Предлагаемая редакция</span>
@@ -87,7 +88,7 @@ function FixBlock({ finding, recommendations }: { finding: CheckFinding | null; 
           </div>
         ) : (
           <p key={index} className="text-ui font-medium text-brand-ink">
-            {finding?.recommendation}
+            {withoutServiceCodes(finding?.recommendation ?? '')}
           </p>
         ),
       )}

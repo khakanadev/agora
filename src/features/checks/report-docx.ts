@@ -1,6 +1,7 @@
 import { formatDate } from '@/shared/lib/format'
 import { actStatusLabel, severityLabel } from './levels'
 import type { ReportIssue } from './report-details'
+import { withoutServiceCodes } from './service-codes'
 import { reportTitle, type CheckReference, type CheckReport } from './schema'
 
 const font = 'Times New Roman'
@@ -26,22 +27,22 @@ export async function buildReportDocx(report: CheckReport, issues: ReportIssue[]
   const issueBlocks = issues.flatMap((issue, index) => {
     const finding = issue.finding
     const quote = finding?.evidence.find((item) => item.quote.trim())
-    const heading = finding ? `${index + 1}. ${finding.title} — ${severityLabel[finding.severity].toLowerCase()}` : `${index + 1}. Рекомендация`
+    const heading = finding ? `${index + 1}. ${withoutServiceCodes(finding.title)} — ${severityLabel[finding.severity].toLowerCase()}` : `${index + 1}. Рекомендация`
     const fixes = issue.recommendations.length > 0 ? issue.recommendations : []
     return [
       paragraph(heading, { bold: true, before: 240 }),
-      ...(finding?.explanation ? [paragraph(finding.explanation, { indent: 0.6 })] : []),
+      ...(finding?.explanation ? [paragraph(withoutServiceCodes(finding.explanation), { indent: 0.6 })] : []),
       ...(quote
         ? [paragraph(`«${quote.quote.replace(/\s+/g, ' ').trim()}»${quote.page_from ? ` (стр. ${quote.page_from})` : ''}`, { italics: true, indent: 0.6, color: '555555' })]
         : []),
       ...(fixes.length > 0 || finding?.recommendation ? [paragraph('Как исправить:', { bold: true, indent: 0.6, before: 60 })] : []),
       ...fixes.flatMap((recommendation) => [
-        paragraph(recommendation.action, { indent: 0.6 }),
-        ...(recommendation.rationale ? [paragraph(recommendation.rationale, { indent: 0.6, color: '555555' })] : []),
+        paragraph(withoutServiceCodes(recommendation.action), { indent: 0.6 }),
+        ...(recommendation.rationale ? [paragraph(withoutServiceCodes(recommendation.rationale), { indent: 0.6, color: '555555' })] : []),
         ...(recommendation.suggested_text ? [paragraph(`Предлагаемая редакция: ${recommendation.suggested_text}`, { indent: 0.6 })] : []),
         ...(recommendation.requires_legal_review ? [paragraph('Нужна проверка юриста.', { indent: 0.6, italics: true })] : []),
       ]),
-      ...(fixes.length === 0 && finding?.recommendation ? [paragraph(finding.recommendation, { indent: 0.6 })] : []),
+      ...(fixes.length === 0 && finding?.recommendation ? [paragraph(withoutServiceCodes(finding.recommendation), { indent: 0.6 })] : []),
     ]
   })
 

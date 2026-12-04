@@ -17,7 +17,7 @@ export function ReportSkeleton({ file, className }: ReportSkeletonProps) {
         <Bars widths={['35%']} />
       </span>
 
-      <span className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
+      <span className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
         <Panel className="pt-3 pb-4">
           <Title>Ошибки и как их исправить</Title>
           <span className="mt-3 flex flex-col gap-3">

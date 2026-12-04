@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils'
 import { media } from '@/shared/lib/breakpoints'
 import { ActionButton } from './analysis-ui'
 import { downloadFixedDocument, requestFixPlan, type FixItem } from './fixes'
+import { withoutServiceCodes } from './service-codes'
 
 type FixDrawerProps = {
   reviewId: string
@@ -41,7 +42,7 @@ export function FixDrawer({ reviewId, findingIds, isOpen, onClose }: FixDrawerPr
 
 function planSummary(summary: string, items: FixItem[]) {
   if (items.every((item) => !item.suggested)) return 'Автоматические правки сейчас недоступны. Впишите исправленный текст сами — сервер подставит его в документ.'
-  return summary || `Предложено правок: ${items.length}.`
+  return withoutServiceCodes(summary) || `Предложено правок: ${items.length}.`
 }
 
 function isApplicable(item: FixItem) {
@@ -99,7 +100,7 @@ function FixPlanView({ reviewId, findingIds, onDone }: { reviewId: string; findi
   }
 
   if (items.length === 0) {
-    return <p className="p-4 text-ui text-brand-nav-idle">{plan.data.summary || 'Исправлять нечего — серьёзных замечаний нет.'}</p>
+    return <p className="p-4 text-ui text-brand-nav-idle">{withoutServiceCodes(plan.data.summary) || 'Исправлять нечего — серьёзных замечаний нет.'}</p>
   }
 
   return (
@@ -148,12 +149,12 @@ function FixRow({ item, text, isChosen, onText, onToggle }: FixRowProps) {
     <li className={cn('rounded-[10px] border bg-brand-row-bg p-3 text-ui', isChosen ? 'border-brand-primary' : 'border-brand-row-border')}>
       <div className="flex items-start gap-2">
         {applicable ? (
-          <CheckboxInput label={item.title} value={isChosen} isDisabled={!text.trim()} onChange={onToggle} />
+          <CheckboxInput label={withoutServiceCodes(item.title)} value={isChosen} isDisabled={!text.trim()} onChange={onToggle} />
         ) : (
-          <p className="text-ui font-medium text-brand-ink">{item.title}</p>
+          <p className="text-ui font-medium text-brand-ink">{withoutServiceCodes(item.title)}</p>
         )}
       </div>
-      {item.explanation && <p className="mt-1 text-ui text-brand-nav-idle">{item.explanation}</p>}
+      {item.explanation && <p className="mt-1 text-ui text-brand-nav-idle">{withoutServiceCodes(item.explanation)}</p>}
 
       {applicable ? (
         <>

@@ -57,6 +57,13 @@ export const checkReportSchema = z.object({
   created_at: z.string(),
   status: checkStatusSchema.catch('needs_work'),
   summary: z.string().nullish(),
+  document_summary: z
+    .object({
+      short_summary: z.string().default(''),
+      detailed_summary: z.string().default(''),
+    })
+    .nullish()
+    .transform((value) => ({ short: value?.short_summary.trim() ?? '', detailed: value?.detailed_summary.trim() ?? '' })),
   document: z.object({
     document_type: documentTypeSchema.nullish().catch(null),
     type_confidence: z.number().min(0).max(1).catch(0).default(0),

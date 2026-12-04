@@ -7,6 +7,7 @@ import { Check, ChevronRight, FileX } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router'
 import { ActionButton, Panel } from '@/features/checks/analysis-ui'
 import { FixDrawer } from '@/features/checks/fix-drawer'
+import { SummaryDrawer } from '@/features/checks/summary-drawer'
 import { checkReportQuery } from '@/features/checks/queries'
 import { ReportSkeleton } from '@/features/checks/report-skeleton'
 import { approveCheck, checkWorkflowQuery } from '@/features/checks/history'
@@ -74,6 +75,7 @@ function ReportView({ report }: { report: CheckReport }) {
   const issues = reportIssues(report)
   const wordExport = useMutation({ mutationFn: () => downloadReportDocx(report, issues, findingsSummary(findings)) })
   const [isFixing, setFixing] = useState(false)
+  const [isSummaryOpen, setSummaryOpen] = useState(false)
 
   return (
     <div className="mt-3 flex flex-col gap-5 lg:mt-6 print:mt-0 print:block">
@@ -90,7 +92,7 @@ function ReportView({ report }: { report: CheckReport }) {
         <p className="text-ui-md text-brand-nav-idle">{findingsSummary(findings)}</p>
       </header>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start print:block">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start print:block">
         <div className="flex min-w-0 flex-col gap-5">
           <Panel aria-labelledby="report-findings-title" className="pt-3 pb-4 print:mb-4">
             <h2 id="report-findings-title" className="text-ui font-semibold text-brand-ink">
@@ -101,13 +103,17 @@ function ReportView({ report }: { report: CheckReport }) {
 
         </div>
 
-        <aside aria-label="Действия и акты" className="flex flex-col gap-5 lg:sticky lg:top-4">
-          <Panel aria-label="Действия" className="flex flex-col gap-1 pt-4 pb-2 print:hidden">
+        <aside aria-label="Действия и акты" className="max-lg:contents lg:sticky lg:top-4 lg:flex lg:flex-col lg:gap-5">
+          <Panel aria-label="Действия" className="flex flex-col gap-1 pt-4 pb-2 max-lg:order-first print:hidden">
             {findings.length > 0 && (
               <ActionButton tone="primary" onClick={() => setFixing(true)} className="mb-2 w-full">
                 Исправить ошибки
               </ActionButton>
             )}
+            <button type="button" onClick={() => setSummaryOpen(true)} className={linkClass}>
+              Посмотреть краткую сводку
+              <ChevronRight aria-hidden className="size-4 text-brand-muted" />
+            </button>
             <button
               type="button"
               disabled={approval.isPending || workflow.isPending || workflow.isError || !workflow.data?.item || approved}
@@ -141,7 +147,7 @@ function ReportView({ report }: { report: CheckReport }) {
             )}
           </Panel>
 
-          <Panel aria-labelledby="report-references-title" className="pt-3 pb-1 print:mb-4">
+          <Panel aria-labelledby="report-references-title" className="pt-3 pb-1 max-lg:order-last print:mb-4">
             <h2 id="report-references-title" className="text-ui font-semibold text-brand-ink">
               Упомянутые акты{report.references.length > 0 ? ` · ${report.references.length}` : ''}
             </h2>
@@ -150,6 +156,7 @@ function ReportView({ report }: { report: CheckReport }) {
         </aside>
       </div>
 
+      <SummaryDrawer report={report} isOpen={isSummaryOpen} onClose={() => setSummaryOpen(false)} />
       <FixDrawer reviewId={report.review_id} findingIds={findings.map((finding) => finding.id)} isOpen={isFixing} onClose={() => setFixing(false)} />
     </div>
   )
