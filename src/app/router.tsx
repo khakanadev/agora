@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, Navigate } from 'react-router'
 import { CheckAnalysisPage } from '@/pages/check-analysis-page'
 import { CheckPage } from '@/pages/check-page'
 import { CheckReportPage } from '@/pages/check-report-page'
@@ -12,7 +12,8 @@ export const router = createBrowserRouter([
   {
     element: <RootLayout />,
     children: [
-      { index: true, element: <DocumentsPage /> },
+      { index: true, element: <Navigate to="/draft" replace /> },
+      { path: 'documents', element: <DocumentsPage /> },
       { path: 'documents/:id', element: <DocumentPage /> },
       { path: 'check', element: <CheckPage /> },
       { path: 'check/analysis', element: <CheckAnalysisPage /> },

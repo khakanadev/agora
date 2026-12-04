@@ -62,7 +62,7 @@ export function NewDocumentsBell() {
       footer={
         <div className="flex items-center justify-between gap-2">
           <Link
-            to="/"
+            to="/documents"
             className="rounded-md px-3 py-2 text-ui font-medium text-brand-accent hover:bg-brand-row-selected-bg focus-visible:outline-2 focus-visible:outline-ring"
           >
             Все новые документы

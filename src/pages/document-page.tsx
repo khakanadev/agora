@@ -29,7 +29,7 @@ export function DocumentPage() {
   const { isError, error, refetch, isRefetching } = query
   const data = query.data
 
-  const goBack = () => (window.history.length > 1 ? navigate(-1) : navigate('/'))
+  const goBack = () => (window.history.length > 1 ? navigate(-1) : navigate('/documents'))
 
   return (
     <article className="mx-auto w-full max-w-[1366px] px-4 pb-10 lg:px-16">
@@ -49,7 +49,7 @@ export function DocumentPage() {
               icon={<Icon icon={FileX} />}
               title="Документ не найден"
               description="Возможно, ссылка устарела. Вернитесь к списку новых документов."
-              actions={<Button label="К списку" variant="primary" href="/" />}
+              actions={<Button label="К списку" variant="primary" href="/documents" />}
             />
           ) : (
             <EmptyState

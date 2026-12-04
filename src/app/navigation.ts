@@ -11,5 +11,5 @@ type NavigationItem = {
 export const navigation: NavigationItem[] = [
   { to: '/draft', match: (pathname) => pathname.startsWith('/draft'), label: 'Генерация черновика', shortLabel: 'Черновик', icon: FilePenLine },
   { to: '/check', match: (pathname) => pathname.startsWith('/check'), label: 'Проверить документ', shortLabel: 'Проверка', icon: FileCheck },
-  { to: '/', match: (pathname) => pathname === '/' || pathname.startsWith('/documents/'), label: 'Новые документы', shortLabel: 'Документы', icon: FileText },
+  { to: '/documents', match: (pathname) => pathname === '/documents' || pathname.startsWith('/documents/'), label: 'Новые документы', shortLabel: 'Документы', icon: FileText },
 ]

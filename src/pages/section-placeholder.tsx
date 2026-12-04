@@ -20,7 +20,7 @@ export function SectionPlaceholder({ title, description, icon }: SectionPlacehol
               icon={<Icon icon={icon} />}
               title={title}
               description={description}
-              actions={<Button label="К новым документам" variant="primary" href="/" />}
+              actions={<Button label="К новым документам" variant="primary" href="/documents" />}
         />
       </div>
     </>
