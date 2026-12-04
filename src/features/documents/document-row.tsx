@@ -17,7 +17,6 @@ export function DocumentRow({ document, isSelected, onSelect, onOpen }: Document
       aria-current={isSelected || undefined}
       onClick={() => onSelect(document.id)}
       onDoubleClick={() => onOpen(document.id)}
-      title="Двойной клик — открыть документ"
       className={cn(
         'flex w-full flex-col gap-2 rounded-[10px] border border-brand-row-border bg-brand-row-bg px-4 py-2.5 text-left transition-colors',
         'hover:bg-brand-row-selected-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
