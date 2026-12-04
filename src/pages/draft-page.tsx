@@ -287,7 +287,7 @@ export function DraftPage() {
           }}
           onRemoveExample={() => setExample(null)}
           isPending={isPending}
-          progress={progress.label('Генерируем проект')}
+          progress={`Генерация документа · ${progress.percent}%`}
           notice={notice}
           invalid={invalid}
           onSubmit={submitCreate}

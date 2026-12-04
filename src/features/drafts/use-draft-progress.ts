@@ -18,6 +18,7 @@ export function useDraftProgress(isActive: boolean) {
   const percent = Math.min(ceiling, Math.max(progress.percent, ramp))
 
   return {
+    percent,
     start: (message: string) => setProgress({ message, percent: 0, startedAt: Date.now() }),
     update: ({ message, percent }: DraftProgress) => setProgress((current) => ({ ...current, message, percent })),
     label: (fallback: string) => `${progress.message || fallback} · ${percent}%`,
