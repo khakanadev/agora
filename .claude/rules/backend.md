@@ -97,7 +97,8 @@ API на `http://127.0.0.1:8000`. При старте бэк сам синхро
 | Эндпоинт | Где на фронте |
 |---|---|
 | `GET /checks`, `PATCH /checks/{id}/approval` | серверная история и «Подтвердить» |
-| `POST /drafts/example` | «Пример документа»: PDF / DOCX / TXT / MD до 50 МБ; возвращённый текст передаётся как `example_text` при генерации |
+| `GET/POST /documents/{id}/notes`, `PATCH/DELETE /documents/{id}/notes/{note_id}` | заметки на странице документа: текст до 5000, статус `open` / `resolved`; `quote`/`page` только показываем |
+| `POST /documents/upload`, `GET /documents?source=user_upload` | «Правовое основание»: загрузка в общую библиотеку и выбор из неё; id уходят в генерацию как `basis_document_ids` (до 10). `POST /drafts/example` и `example_text` фронт больше не использует |
 | `WS /drafts/ws` | генерация, доработка и ответы на уточнения, реальные сообщения этапов |
 
 WS черновиков принимает `{ action: 'generate', payload: {...} }`, `{ action: 'revise', draft_id, instruction }` или `{ action: 'answers', draft_id, answers }`. События `generation_started`, `generation_progress`, `generation_done` (поле `draft`), `generation_error` проходят zod. Прокси Vite добавляет токен и для `/drafts/ws`; в проде это требуется от reverse proxy. Автоматического повтора после разрыва нет, чтобы не создать дубликат; пользователь проверяет недавние черновики перед повтором.
@@ -112,7 +113,7 @@ WS проверки исправлен в новом бэке: получены 
 
 ### Черновики: три части и выгрузка
 
-С `15e6a5d` создание черновика принимает только три части: `preamble`, `body`, `conclusion` (обязательны, каждая ≥10 символов), плюс `title`, `document_date`, реквизиты и `example_text`; `prompt`, `structured`, `validity_term` и `POST /drafts/improve-prompt` удалены. Пункты черновика получают `section`: `body` / `conclusion`.
+С `15e6a5d` создание черновика принимает только три части: `preamble`, `body`, `conclusion` (обязательны, каждая ≥10 символов), плюс `title`, `document_date`, реквизиты, `example_text` и (с `a3ac5f8`) `basis_document_ids`; `prompt`, `structured`, `validity_term` и `POST /drafts/improve-prompt` удалены. Пункты черновика получают `section`: `body` / `conclusion`.
 
 Выгрузка — меню «Скачать» в предпросмотре: PDF — `pdf_url` / `GET /drafts/{id}/pdf?version=N`, DOCX — `docx_url` / `GET /drafts/{id}/docx?version=N` (с `423f131`, оформление делает бэк). Библиотека `docx` 9.6.0 на фронте осталась только для Word-отчёта проверки (`report-docx.ts`); новее 9.6.0 тянет `nanoid@6`, который не ставится на Node 23 при `engine-strict`.
 
