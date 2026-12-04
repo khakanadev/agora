@@ -29,15 +29,12 @@ export function useSyncDocuments() {
 
 export function useAnalyzeDocument(id: string) {
   const queryClient = useQueryClient()
-  const showToast = useToast()
 
   return useMutation({
     mutationFn: () => analyzeDocument(id),
     onSuccess: async (document) => {
       queryClient.setQueryData(documentQuery(id).queryKey, document)
       await queryClient.invalidateQueries({ queryKey: ['documents'] })
-      showToast({ uniqueID: `analyze-${id}`, body: 'Сводка обновлена' })
     },
-    onError: () => showToast({ uniqueID: `analyze-${id}`, type: 'error', body: 'Не удалось пересчитать сводку' }),
   })
 }

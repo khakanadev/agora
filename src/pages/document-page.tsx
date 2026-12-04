@@ -5,14 +5,14 @@ import { Icon } from '@astryxdesign/core/Icon'
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl'
 import { Skeleton } from '@astryxdesign/core/Skeleton'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeft, ExternalLink, FileX, RefreshCw } from 'lucide-react'
+import { ArrowLeft, ExternalLink, FileX } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router'
-import { DocumentTextEditor } from '@/features/documents/document-text-editor'
 import { ImportanceChip, TypeChip } from '@/features/documents/badges'
-import { useAnalyzeDocument } from '@/features/documents/mutations'
+import { SummaryStatus } from '@/features/documents/summary-status'
+import { SummaryText } from '@/features/documents/summary-text'
+import { useSummary } from '@/features/documents/use-summary'
 import { documentQuery } from '@/features/documents/queries'
 import type { DocumentDetails } from '@/features/documents/schema'
-import { cn } from '@/lib/utils'
 import { ApiError } from '@/shared/api/http'
 import { formatDate } from '@/shared/lib/format'
 
@@ -24,7 +24,6 @@ export function DocumentPage() {
   const [mode, setMode] = useState<SummaryMode>('full')
   const query = useQuery(documentQuery(id))
   const { isError, error, refetch, isRefetching } = query
-  const analyze = useAnalyzeDocument(id)
   const data = query.data
 
   const goBack = () => (window.history.length > 1 ? navigate(-1) : navigate('/'))
@@ -84,19 +83,7 @@ export function DocumentPage() {
               <SegmentedControlItem value="short" label="Кратко" />
               <SegmentedControlItem value="full" label="Подробно" />
             </SegmentedControl>
-            <p className="text-ui whitespace-pre-line text-black">
-              {(mode === 'short' ? data.summary : data.fullSummary) ?? 'Сводки пока нет — сформируйте её по тексту документа.'}
-            </p>
-            <button
-              type="button"
-              onClick={() => analyze.mutate()}
-              disabled={analyze.isPending}
-              className="inline-flex w-fit items-center gap-1.5 rounded-sm text-ui text-brand-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring disabled:cursor-wait disabled:opacity-70"
-            >
-              <RefreshCw aria-hidden className={cn('size-3.5', analyze.isPending && 'motion-safe:animate-spin')} />
-              {analyze.isPending ? 'Пересчитываем…' : data.summary ? 'Пересчитать сводку' : 'Сформировать сводку'}
-            </button>
-            <DocumentTextEditor key={data.id} document={data} />
+            <DocumentSummary document={data} mode={mode} />
             {data.url && (
               <a
                 href={data.url}
@@ -113,6 +100,13 @@ export function DocumentPage() {
       </div>
     </article>
   )
+}
+
+function DocumentSummary({ document, mode }: { document: DocumentDetails; mode: SummaryMode }) {
+  const summary = useSummary(document)
+  if (summary.state !== 'ready') return <SummaryStatus state={summary.state} onRetry={summary.retry} isRetrying={summary.isRetrying} lines={8} />
+  if (mode === 'short') return <p className="text-ui text-black">{document.summary}</p>
+  return <SummaryText text={document.fullSummary ?? document.summary ?? ''} />
 }
 
 function documentMeta(document: DocumentDetails) {

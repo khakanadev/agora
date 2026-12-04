@@ -219,7 +219,7 @@ export function DocumentsPage() {
               <ul className={cn('flex flex-col gap-2 transition-opacity', isPlaceholderData && 'opacity-60')}>
                 {items.map((document) => (
                   <li key={document.id}>
-                    <DocumentRow document={document} isSelected={document.id === selected?.id} onSelect={selectDocument} />
+                    <DocumentRow document={document} isSelected={document.id === selected?.id} onSelect={selectDocument} onOpen={(id) => navigate(`/documents/${id}`)} />
                   </li>
                 ))}
               </ul>

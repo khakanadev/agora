@@ -34,9 +34,15 @@ const apiDocumentSchema = z.object({
   summary: optionalText,
   short_summary: optionalText,
   detailed_summary: optionalText,
+  analysis_method: optionalText,
 })
 
+function hasModelSummary(document: z.infer<typeof apiDocumentSchema>) {
+  return document.analysis_method === 'llm' && Boolean(document.short_summary ?? document.summary)
+}
+
 function toPreview(document: z.infer<typeof apiDocumentSchema>) {
+  const isSummaryReady = hasModelSummary(document)
   return {
     id: document.id,
     title: document.title,
@@ -47,7 +53,8 @@ function toPreview(document: z.infer<typeof apiDocumentSchema>) {
     score: document.importance_score ?? null,
     importance: document.importance ?? null,
     type: document.importance_type ?? null,
-    summary: document.short_summary ?? document.summary,
+    isSummaryReady,
+    summary: isSummaryReady ? (document.short_summary ?? document.summary) : null,
     url: document.url,
   }
 }
@@ -58,7 +65,7 @@ export const documentDetailsSchema = apiDocumentSchema
   .extend({ text: optionalText })
   .transform((document) => ({
     ...toPreview(document),
-    fullSummary: document.detailed_summary ?? document.summary,
+    fullSummary: hasModelSummary(document) ? (document.detailed_summary ?? document.summary) : null,
     text: document.text,
   }))
 
