@@ -162,7 +162,7 @@ export function DocumentsPage() {
             value={search}
             maxLength={500}
             onChange={(event) => changeSearch(event.target.value)}
-            placeholder="Поиск..."
+            placeholder="Поиск по названию, описанию и тексту"
             enterKeyHint="search"
             autoComplete="off"
             className="h-full w-full rounded-[8px] bg-transparent pr-3 pl-[36px] text-ui text-brand-ink outline-none placeholder:text-brand-muted"
