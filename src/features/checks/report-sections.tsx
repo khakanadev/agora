@@ -1,85 +1,97 @@
 import { ExternalLink, Scale } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { formatDate } from '@/shared/lib/format'
-import { CheckRing } from './check-ring'
-import { actStatusChip, actStatusLabel, checkStatusLabel, priorityChip, priorityLabel, scoreLabels } from './levels'
-import type { CheckReference, CheckReport } from './schema'
+import { actStatusLabel, severityLabel } from './levels'
+import type { ReportIssue } from './report-details'
+import type { CheckFinding, CheckRecommendation, CheckReference, CheckReport } from './schema'
 
-const priorityOrder = { blocking: 0, important: 1, minor: 2, question: 3 } as const
 
-const chip = 'inline-flex h-[18px] shrink-0 items-center rounded-[3px] border px-1.5 text-ui-sm font-medium'
 
-export function ScoreSummary({ report }: { report: CheckReport }) {
-  const parts = (Object.keys(scoreLabels) as (keyof typeof scoreLabels)[]).flatMap((key) => {
-    const value = report.scores[key]
-    return value === null || value === undefined ? [] : [{ key, label: scoreLabels[key], value }]
-  })
+const severityTone = {
+  critical: { dot: 'bg-brand-high-border', text: 'text-brand-high-text' },
+  major: { dot: 'bg-brand-medium-border', text: 'text-brand-medium-text' },
+  minor: { dot: 'bg-brand-type-border', text: 'text-brand-muted' },
+  info: { dot: 'bg-brand-row-border', text: 'text-brand-muted' },
+} as const
+
+export function IssuesList({ issues }: { issues: ReportIssue[] }) {
+  if (issues.length === 0) {
+    return <p className="mt-3 text-ui text-brand-ink">Ошибки не обнаружены — документ можно отправлять на согласование.</p>
+  }
 
   return (
-    <section aria-label="Оценка документа" className="mt-3.75 border-t border-brand-divider pt-3.75">
-      <div className="flex items-center gap-3.5">
-        <CheckRing status={report.status} score={report.scores.overall} />
-        <div className="min-w-0">
-          <p className="text-ui font-semibold text-brand-ink">
-            {report.scores.overall} <span className="font-normal text-brand-nav-idle">из 100 баллов</span>
-          </p>
-          <p className="text-ui text-brand-nav-idle">{checkStatusLabel[report.status]}</p>
-        </div>
-      </div>
-
-      {parts.length > 0 && (
-        <dl className="mt-3 flex flex-col gap-2">
-          {parts.map((part) => (
-            <div key={part.key}>
-              <div className="flex justify-between gap-2 text-ui-sm text-brand-nav-idle">
-                <dt>{part.label}</dt>
-                <dd className="font-semibold text-brand-ink tabular-nums">{part.value}</dd>
-              </div>
-              <div aria-hidden className="mt-1 h-1 overflow-hidden rounded-full bg-brand-track">
-                <div
-                  className={cn(
-                    'h-full rounded-full',
-                    part.value >= 80 ? 'bg-brand-low-border' : part.value >= 50 ? 'bg-brand-medium-border' : 'bg-brand-high-border',
-                  )}
-                  style={{ width: `${part.value}%` }}
-                />
-              </div>
-            </div>
-          ))}
-        </dl>
-      )}
-    </section>
+    <ol className="mt-3 flex flex-col gap-3">
+      {issues.map((issue, index) => (
+        <li key={issue.id} className="flex gap-3 rounded-[10px] border border-brand-row-border bg-white p-4 text-ui">
+          <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-row-selected-bg text-ui font-semibold text-brand-primary tabular-nums">
+            {index + 1}
+          </span>
+          <div className="flex min-w-0 flex-1 flex-col gap-2 pt-0.5">
+            {issue.finding ? <FindingBody finding={issue.finding} /> : <p className="font-semibold text-brand-ink">Рекомендация</p>}
+            <FixBlock finding={issue.finding} recommendations={issue.recommendations} />
+          </div>
+        </li>
+      ))}
+    </ol>
   )
 }
 
-export function RecommendationsList({ report }: { report: CheckReport }) {
-  const items = [...report.recommendations].sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority])
-
-  if (items.length === 0) return <p className="mt-3.5 text-ui text-brand-nav-idle">Рекомендаций нет — правки не требуются.</p>
+function FindingBody({ finding }: { finding: CheckFinding }) {
+  const quote = finding.evidence.find((item) => item.quote.trim())
+  const tone = severityTone[finding.severity]
 
   return (
-    <ol className="mt-3.5 flex flex-col">
-      {items.map((item, index) => (
-        <li key={item.id} className={cn('flex gap-3 py-3', index > 0 && 'border-t border-brand-divider')}>
-          <span className={cn(chip, 'mt-px text-brand-ink', priorityChip[item.priority])}>{priorityLabel[item.priority]}</span>
-          <div className="min-w-0 flex-1 text-ui">
-            <p className="text-ui font-medium text-brand-ink">{item.action}</p>
-            {item.rationale && <p className="mt-0.5 text-ui text-brand-nav-idle">{item.rationale}</p>}
-            {item.suggested_text && (
-              <blockquote className="mt-2 rounded-[6px] border-l-2 border-brand-primary bg-brand-row-bg px-3 py-2 text-brand-ink">
-                {item.suggested_text}
+    <>
+      <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <span className="font-semibold text-brand-ink">{finding.title}</span>
+        <span className={cn('inline-flex items-center gap-1.5 text-ui-sm font-medium', tone.text)}>
+          <span aria-hidden className={cn('size-1.5 rounded-full', tone.dot)} />
+          {severityLabel[finding.severity]}
+        </span>
+      </p>
+      {finding.explanation && <p className="text-ui text-brand-nav-idle">{finding.explanation}</p>}
+      {quote && (
+        <figure className="border-l-2 border-brand-divider pl-3">
+          <blockquote className="line-clamp-2 text-ui text-brand-nav-idle italic">{quote.quote.replace(/\s+/g, ' ').trim()}</blockquote>
+          {quote.page_from && <figcaption className="text-ui-sm text-brand-muted">стр. {quote.page_from}</figcaption>}
+        </figure>
+      )}
+    </>
+  )
+}
+
+function FixBlock({ finding, recommendations }: { finding: CheckFinding | null; recommendations: CheckRecommendation[] }) {
+  const items = recommendations.length > 0 ? recommendations : finding?.recommendation ? [null] : []
+  if (items.length === 0) return null
+
+  return (
+    <div className="mt-1 flex flex-col gap-2 rounded-[8px] bg-brand-row-bg px-3 py-2.5">
+      <p className="text-ui-sm font-semibold text-brand-primary">Как исправить</p>
+      {items.map((recommendation, index) =>
+        recommendation ? (
+          <div key={recommendation.id} className="flex flex-col gap-1">
+            <p className="text-ui font-medium text-brand-ink">{recommendation.action}</p>
+            {recommendation.rationale && <p className="text-ui text-brand-nav-idle">{recommendation.rationale}</p>}
+            {recommendation.suggested_text && (
+              <blockquote className="mt-1 rounded-[6px] border-l-2 border-brand-low-border bg-white px-3 py-2 text-ui text-brand-ink">
+                <span className="mb-0.5 block text-ui-sm text-brand-muted">Предлагаемая редакция</span>
+                {recommendation.suggested_text}
               </blockquote>
             )}
-            {item.requires_legal_review && (
-              <p className="mt-1.5 inline-flex items-center gap-1.5 text-ui-sm font-medium text-brand-medium-text">
+            {recommendation.requires_legal_review && (
+              <p className="inline-flex items-center gap-1.5 text-ui-sm font-medium text-brand-medium-text">
                 <Scale aria-hidden className="size-3.5" />
                 Нужна проверка юриста
               </p>
             )}
           </div>
-        </li>
-      ))}
-    </ol>
+        ) : (
+          <p key={index} className="text-ui font-medium text-brand-ink">
+            {finding?.recommendation}
+          </p>
+        ),
+      )}
+    </div>
   )
 }
 
@@ -90,39 +102,29 @@ function referenceName(reference: CheckReference) {
 }
 
 export function ReferencesList({ report }: { report: CheckReport }) {
-  if (report.references.length === 0) return <p className="mt-3.5 text-ui text-brand-nav-idle">Ссылок на другие акты в документе не найдено.</p>
+  if (report.references.length === 0) return <p className="mt-2 text-ui text-brand-nav-idle">Ссылок на другие акты нет.</p>
 
   return (
-    <ul className="mt-3.5 flex flex-col">
-      {report.references.map((reference, index) => {
+    <ul className="mt-1 flex flex-col divide-y divide-brand-divider">
+      {report.references.map((reference) => {
         const status = reference.status ?? (reference.found_in_registry ? 'unknown' : null)
-        const isDirect = reference.official_url_kind !== 'search'
+        const name = reference.registry_title ?? reference.title
         return (
-          <li key={reference.id} className={cn('flex flex-col gap-2 py-3 sm:flex-row sm:items-start sm:gap-4', index > 0 && 'border-t border-brand-divider')}>
-            <div className="min-w-0 flex-1 text-ui">
-              <p className="text-ui font-medium text-brand-ink">{referenceName(reference)}</p>
-              {(reference.registry_title ?? reference.title) && (
-                <p className="mt-0.5 text-ui text-brand-ink">{reference.registry_title ?? reference.title}</p>
-              )}
-              <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-ui text-brand-nav-idle">
-                {reference.issuer && <span>{reference.issuer}</span>}
-                {status ? (
-                  <span className={cn(chip, actStatusChip[status])}>{actStatusLabel[status]}</span>
-                ) : (
-                  <span className={cn(chip, 'border-brand-row-border bg-white text-brand-nav-idle')}>Не найден на портале</span>
-                )}
-              </p>
-              {reference.notes && <p className="mt-1 text-ui-sm text-brand-muted">{reference.notes}</p>}
-            </div>
+          <li key={reference.id}>
             <a
               href={reference.official_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-11 shrink-0 items-center gap-1.5 self-start rounded-[6px] px-2 text-ui font-medium text-brand-accent hover:bg-brand-row-selected-bg focus-visible:outline-2 focus-visible:outline-ring sm:h-8"
+              title={name ?? undefined}
+              className="group flex min-h-11 items-start gap-2 rounded-[6px] py-2.5 focus-visible:outline-2 focus-visible:outline-ring"
             >
-              <ExternalLink aria-hidden className="size-3.5" />
-              {isDirect ? 'Открыть акт' : 'Найти на портале'}
-              <span className="sr-only">(откроется в новой вкладке, {reference.source})</span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="text-ui font-medium text-brand-ink group-hover:text-brand-accent">{referenceName(reference)}</span>
+                {name && <span className="truncate text-ui-sm text-brand-muted">{name}</span>}
+                <span className={cn('text-ui-sm', status ? actStatusText[status] : 'text-brand-muted')}>{status ? actStatusLabel[status] : 'Не найден на портале'}</span>
+              </span>
+              <ExternalLink aria-hidden className="mt-1 size-3.5 shrink-0 text-brand-muted group-hover:text-brand-accent" />
+              <span className="sr-only">(откроется в новой вкладке)</span>
             </a>
           </li>
         )
@@ -130,3 +132,9 @@ export function ReferencesList({ report }: { report: CheckReport }) {
     </ul>
   )
 }
+
+const actStatusText = {
+  active: 'text-brand-low-text',
+  repealed: 'text-brand-high-text',
+  unknown: 'text-brand-muted',
+} as const

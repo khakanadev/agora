@@ -24,6 +24,8 @@ export const actStatusSchema = z.enum(['active', 'repealed', 'unknown'])
 
 const recommendationSchema = z.object({
   id: z.string(),
+  finding_id: z.string().nullish(),
+  finding_ids: z.array(z.string()).default([]),
   priority: recommendationPrioritySchema.catch('important'),
   action: z.string(),
   rationale: z.string().nullish(),

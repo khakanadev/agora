@@ -1,43 +1,9 @@
-import { useId, type ComponentProps, type ReactNode } from 'react'
+import type { ComponentProps } from 'react'
 import { Check, Clock, TriangleAlert } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { SectionStatus } from './analysis-progress'
 
 export function Panel({ className, ...props }: ComponentProps<'section'>) {
   return <section className={cn('rounded-[10px] border border-brand-row-border bg-brand-panel-bg px-4', className)} {...props} />
-}
-
-const statusView: Record<SectionStatus, { label: string; className: string }> = {
-  pending: { label: 'Ожидается', className: 'text-brand-pending-text' },
-  running: { label: 'Анализируется…', className: 'text-brand-pending-text' },
-  waiting: { label: 'Ждём итог', className: 'text-brand-pending-text' },
-  done: { label: 'Завершено', className: 'text-brand-done-text' },
-  skipped: { label: 'Пропущено', className: 'text-brand-muted' },
-  stopped: { label: 'Прервано', className: 'text-brand-alert' },
-}
-
-type SectionPanelProps = {
-  title: string
-  status: SectionStatus
-  className?: string
-  children: ReactNode
-}
-
-export function SectionPanel({ title, status, className, children }: SectionPanelProps) {
-  const titleId = useId()
-  const view = statusView[status]
-
-  return (
-    <Panel aria-labelledby={titleId} aria-busy={status === 'running' || status === 'waiting'} className={cn('flex flex-col pt-2 pb-4', className)}>
-      <header className="flex items-start justify-between gap-4">
-        <h2 id={titleId} className="text-ui font-semibold text-brand-ink">
-          {title}
-        </h2>
-        <p className={cn('shrink-0 text-ui font-medium', view.className)}>{view.label}</p>
-      </header>
-      {children}
-    </Panel>
-  )
 }
 
 type ProgressBarProps = {

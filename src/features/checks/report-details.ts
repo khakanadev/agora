@@ -1,85 +1,40 @@
 import { env } from '@/shared/config/env'
-import type { CheckFinding, CheckReport, DocumentType, FindingSeverity } from './schema'
-
-const documentKinds: Record<DocumentType, { kind: string; family: string; chip: string }> = {
-  government_resolution: { kind: 'Постановление Правительства', family: 'Нормативный правовой акт', chip: 'Нормативный' },
-  governor_decree: { kind: 'Указ Губернатора', family: 'Нормативный правовой акт', chip: 'Нормативный' },
-  government_order: { kind: 'Распоряжение Правительства', family: 'Распорядительный акт', chip: 'Распорядительный' },
-  governor_order: { kind: 'Распоряжение Губернатора', family: 'Распорядительный акт', chip: 'Распорядительный' },
-}
+import type { CheckFinding, CheckRecommendation, CheckReport, FindingSeverity } from './schema'
 
 const severityOrder: FindingSeverity[] = ['critical', 'major', 'minor', 'info']
 
-function capitalize(value: string) {
-  return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase()
-}
-
-function clean(value: string | null | undefined) {
-  const text = value?.replace(/\s+/g, ' ').trim()
-  return text || null
-}
-
-export function documentTypeParts(report: CheckReport) {
-  const { document_type: type, type_confidence: confidence, metadata } = report.document
-  const known = type ? documentKinds[type] : null
-  const printed = clean(metadata.printed_kind)
-  return {
-    family: known?.family ?? 'Тип акта не определён',
-    kind: known?.kind ?? (printed ? capitalize(printed) : 'Вид акта не найден'),
-    confidence: `Уверенность ${Math.round(confidence * 100)}%`,
-  }
-}
-
-export function documentTypeChip(report: CheckReport) {
-  const { document_type: type, metadata } = report.document
-  if (type) return documentKinds[type].chip
-  const printed = clean(metadata.printed_kind)
-  return printed ? capitalize(printed) : 'Тип не определён'
-}
-
-export type Requisite = { label: string; value: string; isFound: boolean }
-
-export function requisites(report: CheckReport): Requisite[] {
-  const { metadata } = report.document
-  const field = (label: string, value: string | null | undefined, missing: string) => {
-    const text = clean(value)
-    return { label, value: text ?? missing, isFound: Boolean(text) }
-  }
-  return [
-    field('Номер документа', metadata.registration_number, 'Не найден'),
-    field('Дата принятия', metadata.document_date, 'Не найдена'),
-    field('Орган власти', metadata.issuer, 'Не найден'),
-  ]
-}
-
-export function signature(report: CheckReport): Requisite {
-  const isMissing = report.findings.some((finding) => finding.type === 'SIGNATURE_MISSING')
-  return { label: 'Подпись', value: isMissing ? 'Не обнаружена' : 'Обнаружена', isFound: !isMissing }
-}
+const hiddenSeverities = new Set(['info', 'minor'])
 
 export function sortedFindings(report: CheckReport) {
-  return [...report.findings].sort((a, b) => severityOrder.indexOf(a.severity) - severityOrder.indexOf(b.severity))
+  return report.findings.filter((finding) => !hiddenSeverities.has(finding.severity)).sort((a, b) => severityOrder.indexOf(a.severity) - severityOrder.indexOf(b.severity))
 }
 
-export function findingPage(finding: CheckFinding) {
-  return finding.evidence.find((item) => item.page_from)?.page_from ?? null
+export function visibleRecommendations(report: CheckReport) {
+  const order = { blocking: 0, important: 1, minor: 2, question: 3 } as const
+  return report.recommendations.filter((item) => item.priority !== 'minor').sort((a, b) => order[a.priority] - order[b.priority])
 }
 
-const draftFindingLimit = 15
+export type ReportIssue = { id: string; finding: CheckFinding | null; recommendations: CheckRecommendation[] }
 
-export function draftSearchParams(report: CheckReport) {
-  const title = clean(report.document.metadata.title)
-  const findings = sortedFindings(report).filter((finding) => finding.severity !== 'info').slice(0, draftFindingLimit)
-  const lines = [
-    title ? `Подготовь исправленную редакцию документа «${title}».` : 'Подготовь исправленную редакцию проверенного документа.',
-    ...(findings.length > 0
-      ? ['Устрани замечания проверки:', ...findings.map((finding) => `— ${finding.title}${finding.recommendation ? `: ${finding.recommendation}` : ''}`)]
-      : []),
-  ]
-  const params = new URLSearchParams({ prompt: lines.join('\n') })
-  if (report.document.document_type) params.set('type', report.document.document_type)
-  return params
+function linkedTo(recommendation: CheckRecommendation, findingId: string) {
+  return recommendation.finding_id === findingId || recommendation.finding_ids.includes(findingId)
 }
+
+export function reportIssues(report: CheckReport): ReportIssue[] {
+  const findings = sortedFindings(report)
+  const recommendations = visibleRecommendations(report)
+  const linked = findings.map((finding) => ({
+    id: finding.id,
+    finding,
+    recommendations: recommendations.filter((recommendation) => linkedTo(recommendation, finding.id)),
+  }))
+  const used = new Set(linked.flatMap((issue) => issue.recommendations.map((recommendation) => recommendation.id)))
+  const loose = recommendations
+    .filter((recommendation) => !used.has(recommendation.id) && !report.findings.some((finding) => linkedTo(recommendation, finding.id)))
+    .map((recommendation) => ({ id: recommendation.id, finding: null, recommendations: [recommendation] }))
+  return [...linked, ...loose]
+}
+
 
 function saveBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob)
