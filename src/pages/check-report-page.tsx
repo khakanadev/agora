@@ -12,13 +12,15 @@ import { checkReportQuery } from '@/features/checks/queries'
 import { ReportSkeleton } from '@/features/checks/report-skeleton'
 import { approveCheck, checkWorkflowQuery } from '@/features/checks/history'
 import { downloadReportJson, reportIssues, sortedFindings } from '@/features/checks/report-details'
-import { downloadReportDocx } from '@/features/checks/report-docx'
+import { reportDocxFile } from '@/features/checks/report-docx'
 import { reportTitle, type CheckFinding, type CheckReport } from '@/features/checks/schema'
 import { cn } from '@/lib/utils'
 import { useDocumentCheck } from '@/features/checks/use-document-check'
 import { IssuesList, ReferencesList } from '@/features/checks/report-sections'
 import { ApiError } from '@/shared/api/http'
 import { plural } from '@/shared/lib/format'
+import { canPrint } from '@/shared/platform/platform'
+import { useDeliverFile } from '@/shared/platform/use-deliver-file'
 
 export function CheckReportPage() {
   const { id = '' } = useParams()
@@ -73,7 +75,11 @@ function ReportView({ report }: { report: CheckReport }) {
   const fileName = file?.name ?? report.document.metadata.source_file ?? 'Документ.pdf'
   const findings = sortedFindings(report)
   const issues = reportIssues(report)
-  const wordExport = useMutation({ mutationFn: () => downloadReportDocx(report, issues, findingsSummary(findings)) })
+  const deliverFile = useDeliverFile()
+  const wordExport = useMutation({
+    mutationFn: () => reportDocxFile(report, issues, findingsSummary(findings)),
+    onSuccess: ({ blob, fileName }) => deliverFile(blob, fileName),
+  })
   const [isFixing, setFixing] = useState(false)
   const [isSummaryOpen, setSummaryOpen] = useState(false)
 
@@ -123,15 +129,17 @@ function ReportView({ report }: { report: CheckReport }) {
               {approved ? 'Подтверждено' : approval.isPending ? 'Подтверждаем…' : 'Подтвердить проверку'}
               {approved ? <Check aria-hidden className="size-4" /> : <ChevronRight aria-hidden className="size-4 text-brand-muted" />}
             </button>
-            <button type="button" onClick={() => window.print()} className={linkClass}>
-              Сохранить в PDF
-              <ChevronRight aria-hidden className="size-4 text-brand-muted" />
-            </button>
+            {canPrint && (
+              <button type="button" onClick={() => window.print()} className={linkClass}>
+                Сохранить в PDF
+                <ChevronRight aria-hidden className="size-4 text-brand-muted" />
+              </button>
+            )}
             <button type="button" disabled={wordExport.isPending} onClick={() => wordExport.mutate()} className={linkClass}>
               {wordExport.isPending ? 'Готовим Word…' : 'Сохранить в Word'}
               <ChevronRight aria-hidden className="size-4 text-brand-muted" />
             </button>
-            <button type="button" onClick={() => void downloadReportJson(report)} className={linkClass}>
+            <button type="button" onClick={() => downloadReportJson(report)} className={linkClass}>
               Скачать JSON
               <ChevronRight aria-hidden className="size-4 text-brand-muted" />
             </button>

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { queryClient } from '@/app/query-client'
+import { haptic } from '@/shared/platform/platform'
 import { CheckError, runCheck, type CheckProgress } from './check-socket'
 import { saveRecentCheck } from './recent-checks'
 import type { CheckReport } from './schema'
@@ -72,10 +73,12 @@ export async function startCheck() {
     queryClient.setQueryData(['checks', 'report', report.review_id], report)
     void queryClient.invalidateQueries({ queryKey: ['checks', 'history'] })
     setState({ status: 'done', file, report })
+    haptic('success')
   } catch (error) {
     if (current.signal.aborted) return
     const message = error instanceof CheckError ? error.message : 'Не удалось проверить файл'
     setState({ status: 'error', file, message, progress: lastProgress() })
+    haptic('error')
   } finally {
     if (controller === current) controller = null
   }

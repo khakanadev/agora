@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "dev:max": "vite --mode max",
+    "build:max": "tsc -b && vite build --mode max --outDir dist-max"
   },
   "dependencies": {
     "@astryxdesign/core": "0.7.17",

@@ -9,8 +9,10 @@ import { Scale } from 'lucide-react'
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
 import { cn } from '@/lib/utils'
 import { media } from '@/shared/lib/breakpoints'
+import { isTouchDevice, saveBlob } from '@/shared/platform/platform'
+import { useDeliverFile } from '@/shared/platform/use-deliver-file'
 import { ActionButton } from './analysis-ui'
-import { downloadFixedDocument, requestFixPlan, type FixItem } from './fixes'
+import { buildFixedDocument, requestFixPlan, type FixItem } from './fixes'
 import { withoutServiceCodes } from './service-codes'
 
 type FixDrawerProps = {
@@ -51,6 +53,7 @@ function isApplicable(item: FixItem) {
 
 function FixPlanView({ reviewId, findingIds, onDone }: { reviewId: string; findingIds: string[]; onDone: () => void }) {
   const showToast = useToast()
+  const deliverFile = useDeliverFile()
   const plan = useQuery({
     queryKey: ['checks', 'fix', reviewId],
     queryFn: () => requestFixPlan(reviewId),
@@ -64,9 +67,14 @@ function FixPlanView({ reviewId, findingIds, onDone }: { reviewId: string; findi
   const chosen = items.filter((item) => isApplicable(item) && textOf(item).trim() && !excluded.has(item.id))
 
   const download = useMutation({
-    mutationFn: () => downloadFixedDocument(reviewId, chosen.map((item) => ({ ...item, suggested: textOf(item).trim() }))),
-    onSuccess: (applied) => {
-      showToast({ uniqueID: `fixed-${reviewId}-${Date.now()}`, body: applied > 0 ? `Применено правок: ${applied}` : 'Документ скачан, но совпадений в тексте не нашлось' })
+    mutationFn: () => buildFixedDocument(reviewId, chosen.map((item) => ({ ...item, suggested: textOf(item).trim() }))),
+    onSuccess: ({ blob, fileName, applied }) => {
+      const note = applied > 0 ? `Применено правок: ${applied}` : 'Совпадений в тексте не нашлось'
+      if (isTouchDevice()) deliverFile(blob, fileName, note)
+      else {
+        saveBlob(blob, fileName)
+        showToast({ uniqueID: `fixed-${reviewId}-${Date.now()}`, body: note })
+      }
       onDone()
     },
   })

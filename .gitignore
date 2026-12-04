@@ -3,6 +3,7 @@ node_modules/
 
 # Build output
 dist/
+dist-max/
 dist-ssr/
 dev-dist/
 *.tsbuildinfo

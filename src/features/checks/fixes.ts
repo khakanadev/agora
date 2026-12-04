@@ -42,7 +42,7 @@ function fileName(disposition: string | null, fallback: string) {
   return disposition?.match(/filename="([^"]+)"/i)?.[1] ?? fallback
 }
 
-export async function downloadFixedDocument(reviewId: string, items: FixItem[]) {
+export async function buildFixedDocument(reviewId: string, items: FixItem[]) {
   const response = await fetch(new URL(`/api/v1/checks/${encodeURIComponent(reviewId)}/fix/apply`, env.VITE_API_URL ?? window.location.origin), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -55,11 +55,9 @@ export async function downloadFixedDocument(reviewId: string, items: FixItem[]) 
     throw new FixApplyError(errorText(payload) ?? 'Не удалось собрать исправленный документ.')
   }
 
-  const url = URL.createObjectURL(await response.blob())
-  const link = document.createElement('a')
-  link.href = url
-  link.download = fileName(response.headers.get('Content-Disposition'), 'Исправленный документ.docx')
-  link.click()
-  URL.revokeObjectURL(url)
-  return Number(response.headers.get('X-Applied-Fixes') ?? items.length)
+  return {
+    blob: await response.blob(),
+    fileName: fileName(response.headers.get('Content-Disposition'), 'Исправленный документ.docx'),
+    applied: Number(response.headers.get('X-Applied-Fixes') ?? items.length),
+  }
 }

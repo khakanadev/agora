@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { LinkProvider } from '@astryxdesign/core/Link'
 import { Outlet, ScrollRestoration, useLocation } from 'react-router'
+import { useMaxBridge } from '@/shared/platform/use-max-bridge'
 import { useServiceWorkerUpdate } from '@/shared/pwa/use-service-worker-update'
 import { RouterLink } from '@/shared/ui/router-link'
 import { AppHeader } from './app-header'
@@ -10,6 +11,7 @@ import { BottomNav } from './bottom-nav'
 export function RootLayout() {
   const { pathname } = useLocation()
   useServiceWorkerUpdate()
+  useMaxBridge()
 
   useEffect(() => {
     const focusTitle = () => {

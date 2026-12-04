@@ -2,11 +2,12 @@ import { NavLink } from 'react-router'
 import logo from '@/assets/agora.svg'
 import { brand } from '@/config/brand'
 import { NewDocumentsBell } from '@/features/documents/new-documents-bell'
+import { InstallButton } from '@/shared/pwa/install-button'
 import { HeaderNav } from './header-nav'
 
 export function AppHeader() {
   return (
-    <header className="pt-(--safe-top)">
+    <header className="pt-[max(var(--safe-top),0.5rem)] lg:pt-(--safe-top)">
       <div className="relative mx-auto flex h-14 w-full max-w-[1366px] items-center px-4 lg:h-15 lg:px-16">
         <NavLink
           to="/draft"
@@ -23,7 +24,8 @@ export function AppHeader() {
 
         <HeaderNav />
 
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-2">
+          <InstallButton />
           <NewDocumentsBell />
         </div>
       </div>

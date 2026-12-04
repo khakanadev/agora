@@ -1,4 +1,4 @@
-import { env } from '@/shared/config/env'
+import { downloadFromApi } from '@/shared/platform/platform'
 import type { CheckFinding, CheckRecommendation, CheckReport, FindingSeverity } from './schema'
 
 const severityOrder: FindingSeverity[] = ['critical', 'major', 'minor', 'info']
@@ -35,19 +35,6 @@ export function reportIssues(report: CheckReport): ReportIssue[] {
   return [...linked, ...loose]
 }
 
-
-function saveBlob(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = filename
-  link.click()
-  URL.revokeObjectURL(url)
-}
-
-export async function downloadReportJson(report: CheckReport) {
-  const filename = `review-${report.review_id}.json`
-  const response = await fetch(new URL(`/api/v1/checks/${encodeURIComponent(report.review_id)}/json`, env.VITE_API_URL ?? window.location.origin)).catch(() => null)
-  if (response?.ok) return saveBlob(await response.blob(), filename)
-  saveBlob(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }), filename)
+export function downloadReportJson(report: CheckReport) {
+  downloadFromApi(`/api/v1/checks/${encodeURIComponent(report.review_id)}/json`, `review-${report.review_id}.json`)
 }

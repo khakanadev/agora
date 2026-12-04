@@ -85,13 +85,8 @@ export async function buildReportDocx(report: CheckReport, issues: ReportIssue[]
   return Packer.toBlob(document)
 }
 
-export async function downloadReportDocx(report: CheckReport, issues: ReportIssue[], summary: string) {
+export async function reportDocxFile(report: CheckReport, issues: ReportIssue[], summary: string) {
   const blob = await buildReportDocx(report, issues, summary)
   const name = reportTitle(report).replace(/[\\/:*?"<>|«»]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 80)
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = `Итог анализа — ${name}.docx`
-  link.click()
-  URL.revokeObjectURL(url)
+  return { blob, fileName: `Итог анализа — ${name}.docx` }
 }

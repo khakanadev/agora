@@ -13,6 +13,7 @@ import { testRequisites } from '@/features/drafts/dictionaries'
 import { draftProfilesQuery, draftQuery, recentDraftsQuery } from '@/features/drafts/queries'
 import { draftContentKey, instructionLimits, isDraftType, type Draft, type DraftFields, type DraftRequest, type DraftType } from '@/features/drafts/schema'
 import { ApiError } from '@/shared/api/http'
+import { haptic } from '@/shared/platform/platform'
 
 const partMin = 10
 
@@ -67,6 +68,7 @@ export function DraftPage() {
       return createDraft(input, setProgress)
     },
     onSuccess: (created) => {
+      haptic('success')
       queryClient.setQueryData(draftQuery(created.id).queryKey, created)
       void refreshRecent()
       if (!mounted.current) return
@@ -86,6 +88,7 @@ export function DraftPage() {
     mutationKey: ['drafts', 'write'],
     mutationFn: ({ id, text }: { id: string; text: string }) => reviseDraft(id, text, setProgress),
     onSuccess: (updated) => {
+      haptic('success')
       const previous = queryClient.getQueryData<Draft>(draftQuery(updated.id).queryKey)
       queryClient.setQueryData(draftQuery(updated.id).queryKey, updated)
       void refreshRecent()
