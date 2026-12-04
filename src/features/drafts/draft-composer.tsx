@@ -1,5 +1,6 @@
 import { ArrowUp, LoaderCircle, Plus } from 'lucide-react'
 import { useId, type FormEvent, type ReactNode, type RefObject } from 'react'
+import { DictationButton } from '@/shared/speech/dictation-button'
 import { instructionLimits } from './schema'
 
 type RevisionComposerProps = {
@@ -65,6 +66,7 @@ export function RevisionComposer({ toolbar, instruction, onInstructionChange, no
           aria-invalid={notice ? true : undefined}
           className="field-sizing-content max-h-40 min-h-[4.5rem] w-full resize-none bg-transparent py-2 text-base text-brand-ink outline-none placeholder:text-brand-muted lg:min-h-0 lg:py-0 lg:text-ui-md"
         />
+        <DictationButton value={instruction} onChange={onInstructionChange} label="Что изменить в черновике" isDisabled={isPending} className="self-end lg:self-center" />
         <button
           type="submit"
           aria-disabled={isPending || isUnavailable}

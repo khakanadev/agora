@@ -1,6 +1,7 @@
 import { LoaderCircle, PanelLeftClose, PanelLeftOpen, Paperclip, Sparkles, X } from 'lucide-react'
 import { useId, useRef, type ComponentProps, type FormEvent, type ReactNode, type RefObject } from 'react'
 import { cn } from '@/lib/utils'
+import { DictationButton } from '@/shared/speech/dictation-button'
 import { DraftTemplateMenu } from './draft-template-menu'
 import { DraftTypeMenu } from './draft-type-menu'
 import type { DraftFields, DraftType } from './schema'
@@ -87,21 +88,30 @@ export function DraftForm(props: DraftFormProps) {
                 {part.label}
                 <span className="text-brand-alert">*</span>
               </span>
-              <textarea
-                ref={register(part.key)}
-                disabled={isPending}
-                value={fields[part.key]}
-                onChange={(event) => onFieldsChange({ [part.key]: event.target.value })}
-                placeholder={part.placeholder}
-                aria-required
-                aria-invalid={invalid.includes(part.key) || undefined}
-                aria-describedby={notice ? noticeId : undefined}
-                className={cn(
-                  'min-h-28 w-full resize-y rounded-[10px] border bg-brand-row-bg px-[15px] py-3 text-base text-brand-ink outline-none transition-colors placeholder:text-brand-muted focus:ring-2 focus:ring-brand-row-border lg:min-h-0 lg:resize-none lg:text-ui-md',
-                  invalid.includes(part.key) ? 'border-brand-alert' : 'border-brand-control',
-                  part.rows,
-                )}
-              />
+              <span className="relative block">
+                <textarea
+                  ref={register(part.key)}
+                  disabled={isPending}
+                  value={fields[part.key]}
+                  onChange={(event) => onFieldsChange({ [part.key]: event.target.value })}
+                  placeholder={part.placeholder}
+                  aria-required
+                  aria-invalid={invalid.includes(part.key) || undefined}
+                  aria-describedby={notice ? noticeId : undefined}
+                  className={cn(
+                    'min-h-28 w-full resize-none rounded-[10px] border bg-brand-row-bg py-3 pr-14 pl-[15px] lg:pr-12 text-base text-brand-ink outline-none transition-colors placeholder:text-brand-muted focus:ring-2 focus:ring-brand-row-border lg:min-h-0 lg:text-ui-md',
+                    invalid.includes(part.key) ? 'border-brand-alert' : 'border-brand-control',
+                    part.rows,
+                  )}
+                />
+                <DictationButton
+                  value={fields[part.key]}
+                  onChange={(value) => onFieldsChange({ [part.key]: value })}
+                  label={part.label}
+                  isDisabled={isPending}
+                  className="absolute right-2 bottom-2"
+                />
+              </span>
             </label>
           ))}
 
