@@ -1,6 +1,6 @@
 export const brand = {
-  name: 'агора',
-  wordmark: { lead: 'аго', tail: 'ра' },
+  name: 'agora',
+  wordmark: { lead: 'ago', tail: 'ra' },
   accent: '#2b52f3',
   font: 'Inter Variable',
   palette: {
