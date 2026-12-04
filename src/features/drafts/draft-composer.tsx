@@ -48,7 +48,7 @@ export function RevisionComposer({ toolbar, instruction, onInstructionChange, no
         <textarea
           id="draft-instruction"
           ref={inputRef}
-          rows={1}
+          rows={2}
           disabled={isPending}
           value={instruction}
           maxLength={instructionLimits.max}
@@ -63,7 +63,7 @@ export function RevisionComposer({ toolbar, instruction, onInstructionChange, no
           autoComplete="off"
           aria-describedby={notice ? noticeId : undefined}
           aria-invalid={notice ? true : undefined}
-          className="field-sizing-content max-h-40 min-h-11 w-full resize-none bg-transparent py-3 text-base text-brand-ink outline-none placeholder:text-brand-muted lg:min-h-0 lg:py-0 lg:text-ui-md"
+          className="field-sizing-content max-h-40 min-h-[4.5rem] w-full resize-none bg-transparent py-2 text-base text-brand-ink outline-none placeholder:text-brand-muted lg:min-h-0 lg:py-0 lg:text-ui-md"
         />
         <button
           type="submit"

@@ -134,13 +134,13 @@ export function DraftForm(props: DraftFormProps) {
           </div>
         </div>
 
-        <div className={cn('order-1 flex min-w-0 justify-end lg:col-start-1 lg:row-start-1 lg:overflow-hidden', !isPanelOpen && 'max-lg:hidden')}>
+        <div className={cn('order-1 flex min-w-0 lg:col-start-1 lg:justify-end lg:row-start-1 lg:overflow-hidden', !isPanelOpen && 'max-lg:hidden')}>
           <section
             id={panelId}
             aria-label="Параметры акта"
             inert={!isPanelOpen}
             className={cn(
-              'grid gap-5 rounded-[10px] border border-brand-row-border bg-white p-4 sm:grid-cols-[minmax(0,172px)_minmax(0,1fr)] lg:mt-6 lg:w-[503px] lg:motion-safe:transition-[translate,opacity] lg:motion-safe:duration-300 lg:motion-safe:ease-glide',
+              'grid w-full gap-5 rounded-[10px] border border-brand-row-border bg-white p-4 sm:grid-cols-[minmax(0,172px)_minmax(0,1fr)] lg:mt-6 lg:w-[503px] lg:shrink-0 lg:motion-safe:transition-[translate,opacity] lg:motion-safe:duration-300 lg:motion-safe:ease-glide',
               !isPanelOpen && 'lg:-translate-x-8 lg:opacity-0',
             )}
           >
