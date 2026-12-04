@@ -26,12 +26,6 @@ coverage/
 playwright-report/
 test-results/
 
-# Astryx theme editor previews and history
-themes/*/*.png
-themes/*/*.html
-themes/*/*.pictures.json
-themes/*/*.history.json
-
 # Source audio and media notes
 *.ogg
 *.oga
