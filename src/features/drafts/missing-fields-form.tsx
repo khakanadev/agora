@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { answerDraft, errorMessage } from './api'
 import { draftQuery, recentDraftsQuery } from './queries'
 import { draftContentKey, type Draft, type MissingField, type RegistryAct } from './schema'
+import { useDraftProgress } from './use-draft-progress'
 
 type AnswerOutcome = {
   version: number
@@ -22,8 +23,8 @@ export function MissingFieldsForm({ draft }: { draft: Draft }) {
   const resultRef = useRef<HTMLDivElement>(null)
   const isPending = useIsMutating({ mutationKey: ['drafts', 'write'] }) > 0
   const [answers, setAnswers] = useState<Record<string, string>>({})
-  const [progress, setProgress] = useState('')
   const [notice, setNotice] = useState<string | null>(null)
+  const progress = useDraftProgress(isPending)
 
   const currentOutcome = outcome?.version === draft.version ? outcome : null
   useEffect(() => {
@@ -35,7 +36,7 @@ export function MissingFieldsForm({ draft }: { draft: Draft }) {
 
   const answer = useMutation({
     mutationKey: ['drafts', 'write'],
-    mutationFn: (filled: Record<string, string>) => answerDraft(draft.id, filled, setProgress),
+    mutationFn: (filled: Record<string, string>) => answerDraft(draft.id, filled, progress.update),
     onSuccess: (updated, sent) => {
       const rejected = updated.missingFields.filter((field) => field.path in sent)
       const total = Object.keys(sent).length
@@ -80,7 +81,7 @@ export function MissingFieldsForm({ draft }: { draft: Draft }) {
     }
     setNotice(null)
     setOutcome(null)
-    setProgress('Отправляем уточнения…')
+    progress.start('Отправляем уточнения…')
     answer.mutate(filled)
   }
 
@@ -154,7 +155,7 @@ export function MissingFieldsForm({ draft }: { draft: Draft }) {
           ))}
         </div>
       )}
-      {answer.isPending && <p role="status" className="text-ui text-brand-muted">{progress || 'Подключаемся…'}</p>}
+      {answer.isPending && <p role="status" className="text-ui text-brand-muted">{progress.label('Подключаемся…')}</p>}
       {error && (
         <p role="alert" className="text-ui-sm text-brand-high-text">
           {error}

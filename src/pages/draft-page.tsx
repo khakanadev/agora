@@ -12,6 +12,7 @@ import { MissingFieldsForm } from '@/features/drafts/missing-fields-form'
 import { testRequisites } from '@/features/drafts/dictionaries'
 import { draftProfilesQuery, draftQuery, recentDraftsQuery } from '@/features/drafts/queries'
 import { draftContentKey, instructionLimits, isDraftType, type Draft, type DraftFields, type DraftRequest, type DraftType } from '@/features/drafts/schema'
+import { useDraftProgress } from '@/features/drafts/use-draft-progress'
 import { ApiError } from '@/shared/api/http'
 import { haptic } from '@/shared/platform/platform'
 import { looksLikeNonsense } from '@/shared/text/nonsense'
@@ -47,12 +48,12 @@ export function DraftPage() {
   const [subtype, setSubtype] = useState<string | null>(null)
   const [isPanelOpen, setPanelOpen] = useState(true)
   const [instruction, setInstruction] = useState('')
-  const [progress, setProgress] = useState('')
   const [example, setExample] = useState<{ filename: string; text: string } | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const fieldRefs = useRef<Partial<Record<DraftFieldKey, HTMLTextAreaElement | HTMLInputElement | null>>>({})
   const instructionRef = useRef<HTMLTextAreaElement>(null)
   const typeTriggerRef = useRef<HTMLButtonElement>(null)
+  const progress = useDraftProgress(isPending)
 
   const draftId = searchParams.get('draft')
   const isDraftsOpen = searchParams.has('drafts')
@@ -65,8 +66,8 @@ export function DraftPage() {
   const generate = useMutation({
     mutationKey: ['drafts', 'write'],
     mutationFn: (input: DraftRequest) => {
-      setProgress('Подключаемся…')
-      return createDraft(input, setProgress)
+      progress.start('Подключаемся…')
+      return createDraft(input, progress.update)
     },
     onSuccess: (created) => {
       haptic('success')
@@ -87,7 +88,7 @@ export function DraftPage() {
 
   const revise = useMutation({
     mutationKey: ['drafts', 'write'],
-    mutationFn: ({ id, text }: { id: string; text: string }) => reviseDraft(id, text, setProgress),
+    mutationFn: ({ id, text }: { id: string; text: string }) => reviseDraft(id, text, progress.update),
     onSuccess: (updated) => {
       haptic('success')
       const previous = queryClient.getQueryData<Draft>(draftQuery(updated.id).queryKey)
@@ -171,7 +172,7 @@ export function DraftPage() {
       instructionRef.current?.focus()
       return
     }
-    setProgress('Подключаемся…')
+    progress.start('Подключаемся…')
     revise.mutate({ id: draftId, text: instruction })
   }
 
@@ -206,7 +207,7 @@ export function DraftPage() {
     notice ?? (revise.isError ? `Не удалось доработать: ${errorMessage(revise.error, 'проверьте подключение и попробуйте ещё раз.')}` : null)
 
   const previewState = (): PreviewState => {
-    if (generate.isPending) return { kind: 'loading', label: progress || 'Генерируем проект — обычно это занимает до минуты' }
+    if (generate.isPending) return { kind: 'loading', label: progress.label('Генерируем проект') }
     if (generate.isError) {
       return {
         kind: 'error',
@@ -237,7 +238,7 @@ export function DraftPage() {
       kind: 'ready',
       draft: current,
       profile: profiles.data?.find((profile) => profile.type === current.type),
-      pendingLabel: revise.isPending ? progress || 'Дорабатываем проект — обычно это занимает до минуты' : null,
+      pendingLabel: revise.isPending ? progress.label('Дорабатываем проект') : null,
     }
   }
 
@@ -286,7 +287,7 @@ export function DraftPage() {
           }}
           onRemoveExample={() => setExample(null)}
           isPending={isPending}
-          progress={progress}
+          progress={progress.label('Генерируем проект')}
           notice={notice}
           invalid={invalid}
           onSubmit={submitCreate}

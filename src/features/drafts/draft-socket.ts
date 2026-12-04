@@ -10,7 +10,9 @@ const eventSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('pong') }),
 ])
 
-export type DraftProgressHandler = (message: string) => void
+export type DraftProgress = { message: string; percent: number }
+
+export type DraftProgressHandler = (progress: DraftProgress) => void
 
 export function runDraft(message: unknown, onProgress?: DraftProgressHandler) {
   return new Promise<Draft>((resolve, reject) => {
@@ -33,7 +35,7 @@ export function runDraft(message: unknown, onProgress?: DraftProgressHandler) {
         const event = eventSchema.parse(JSON.parse(data))
         if (event.type === 'generation_done') finish(() => resolve(event.draft))
         else if (event.type === 'generation_error') fail(event.message)
-        else if (event.type === 'generation_progress') onProgress?.(`${event.message} · ${event.percent}%`)
+        else if (event.type === 'generation_progress') onProgress?.({ message: event.message, percent: event.percent })
       } catch {
         fail('Сервер прислал непонятный ответ')
       }
