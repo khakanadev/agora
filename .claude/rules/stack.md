@@ -48,8 +48,24 @@ TS-конфиги: `tsconfig.json` (корень со ссылками и али
 - 4xx не ретраим, остальное — до 2 повторов (настроено в `query-client.ts`).
 - У каждого сетевого экрана четыре состояния: loading (Skeleton), error (сообщение + повтор), empty (объяснение + действие), success.
 
+## Команды сборки под платформы
+
+- `npm run dev` / `npm run build` — веб-версия (PWA), результат в `dist/`.
+- `npm run dev:max` / `npm run build:max` — мини-приложение MAX (`--mode max`), результат в `dist-max/`. Тот же код и стиль; отличается только слой `src/shared/platform`.
+
 ## PWA
 
 - `registerType: 'prompt'`: когда готова новая версия, показывается тост «Доступна новая версия» с кнопкой «Обновить» (`useServiceWorkerUpdate`).
-- SW: precache сборки, SPA-fallback на `index.html` (кроме `/api/`), CacheFirst для внешних изображений.
-- Иконки пока svg-заглушка — заменить на PNG 192/512 + maskable, когда будет логотип.
+- Манифест (`vite.config.ts`): `id`, название «agora. — нормативные акты», описание, категории, `display: standalone` без фиксации ориентации, иконки `public/icons/` (192, 512, maskable 512; `apple-touch-icon.png` 180 на белом фоне, `icon-32.png`), ярлыки «Генерация черновика» / «Проверить документ» / «Новые документы», скриншоты `public/screenshots/` (узкие 390×844 и широкие 1280×800, в precache не попадают). Иконки отрисованы из `src/assets/agora.svg` (viewBox обрезан по рисунку).
+- SW (`src/sw.ts`): precache сборки; SPA-fallback на `index.html` (кроме `/api/`, `/ready`); CacheFirst для внешних картинок; NetworkFirst (таймаут 8 с, 300 записей, 7 дней) для GET `/api/v1/documents|checks|drafts`, кроме файлов `pdf|docx|json` и `ws` — без сети показываются последние загруженные данные и баннер «Нет связи с сервером».
+- Установка: `watchInstallPrompt()` в `main.tsx` ловит `beforeinstallprompt`; кнопка «Установить» в шапке (`src/shared/pwa/install-button.tsx`) — системное окно установки, на iOS — шторка с инструкцией «Поделиться → На экран „Домой“ → Добавить». Скрыта в MAX и в уже установленном приложении.
+- Проверено в Chrome: ошибок установки нет, офлайн открываются все экраны.
+
+## MAX (мини-приложение)
+
+- Документация: https://dev.max.ru/docs/webapps/bridge. Мини-приложение работает только внутри чат-бота; подключение — для юрлиц, ИП и самозанятых, резидентов РФ.
+- Сборка `--mode max`: плагин `maxBridge()` подключает `https://st.max.ru/js/max-web-app.js`, `VitePWA({ disable: true })` — без манифеста и SW.
+- Всё платформенное — только через `src/shared/platform`: `isMaxBuild`, `maxApp()` (есть `window.WebApp.initData`), `openExternal`, `downloadFromApi` (в MAX — `WebApp.downloadFile` для https; на сенсорных устройствах — прямая ссылка в момент нажатия, иначе мобильные браузеры блокируют скачивание после `fetch`; на компьютере — `fetch` + `saveBlob`, чтобы сохранить понятное имя файла), `useDeliverFile` (файлы, собранные в браузере: на телефоне — тост «Файл готов» с кнопкой «Скачать», чтобы скачивание шло от нового нажатия), `saveBlob`, `haptic`, `canPrint`. Компоненты не обращаются к `window.WebApp` напрямую.
+- `useMaxBridge()` в корневом layout: системная кнопка «Назад» MAX видна, пока есть история внутри приложения, и делает `navigate(-1)` (шторки и шаги уже в истории); клики по `a[target=_blank]` уходят в `WebApp.openLink`.
+- В MAX скрыты «Установить» и «Сохранить в PDF» (печати в webview нет). Вибрация: успех/ошибка генерации и проверки.
+- Сервер обязан валидировать `initData` (https://dev.max.ru/docs/webapps/validation), если появятся пользовательские данные; сейчас входа нет.
