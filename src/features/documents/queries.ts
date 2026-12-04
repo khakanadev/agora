@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query'
-import { fetchAllDocuments, fetchDocument, searchDocuments } from './api'
+import { fetchAllDocuments, fetchDocument, fetchDocumentsTotal, searchDocuments } from './api'
 
 export const allDocumentsQuery = () =>
   queryOptions({
@@ -18,4 +18,10 @@ export const documentQuery = (id: string) =>
   queryOptions({
     queryKey: ['documents', 'details', id],
     queryFn: ({ signal }) => fetchDocument(id, signal),
+  })
+
+export const documentsTotalQuery = () =>
+  queryOptions({
+    queryKey: ['documents', 'total'],
+    queryFn: ({ signal }) => fetchDocumentsTotal(signal),
   })

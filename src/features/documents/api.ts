@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { request } from '@/shared/api/http'
 import { documentDetailsSchema, documentPageSchema, searchResultSchema, type DocumentPreview } from './schema'
 
@@ -25,4 +26,34 @@ export async function searchDocuments(query: string, signal?: AbortSignal) {
 
 export function fetchDocument(id: string, signal?: AbortSignal) {
   return request(`/api/v1/documents/${encodeURIComponent(id)}`, documentDetailsSchema, { signal })
+}
+
+const syncResultSchema = z.object({
+  scanned: z.number().int(),
+  created: z.number().int(),
+  updated: z.number().int(),
+  failed: z.number().int(),
+})
+
+export function syncDocuments() {
+  return request('/api/v1/documents/sync', syncResultSchema, { method: 'POST' })
+}
+
+export function analyzeDocument(id: string) {
+  return request(`/api/v1/documents/${encodeURIComponent(id)}/analyze`, documentDetailsSchema, { method: 'POST' })
+}
+
+const analysisResultSchema = z.object({
+  processed: z.number().int(),
+  analyzed: z.number().int(),
+  failed: z.number().int(),
+})
+
+export function analyzePendingDocuments() {
+  return request('/api/v1/documents/analyze-pending', analysisResultSchema, { method: 'POST' })
+}
+
+export async function fetchDocumentsTotal(signal?: AbortSignal) {
+  const data = await request('/api/v1/metrics', z.object({ documents_total: z.number().int() }), { signal })
+  return data.documents_total
 }

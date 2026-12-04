@@ -5,12 +5,14 @@ import { Icon } from '@astryxdesign/core/Icon'
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl'
 import { Skeleton } from '@astryxdesign/core/Skeleton'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeft, ExternalLink, FileX } from 'lucide-react'
+import { ArrowLeft, ExternalLink, FileX, RefreshCw } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router'
+import { DocumentTextEditor } from '@/features/documents/document-text-editor'
 import { ImportanceChip, TypeChip } from '@/features/documents/badges'
+import { useAnalyzeDocument } from '@/features/documents/mutations'
 import { documentQuery } from '@/features/documents/queries'
-import { useImportanceRanking } from '@/features/documents/use-documents'
 import type { DocumentDetails } from '@/features/documents/schema'
+import { cn } from '@/lib/utils'
 import { ApiError } from '@/shared/api/http'
 import { formatDate } from '@/shared/lib/format'
 
@@ -22,8 +24,8 @@ export function DocumentPage() {
   const [mode, setMode] = useState<SummaryMode>('full')
   const query = useQuery(documentQuery(id))
   const { isError, error, refetch, isRefetching } = query
-  const ranking = useImportanceRanking()
-  const data = query.data && { ...query.data, importance: ranking(query.data) }
+  const analyze = useAnalyzeDocument(id)
+  const data = query.data
 
   const goBack = () => (window.history.length > 1 ? navigate(-1) : navigate('/'))
 
@@ -83,8 +85,18 @@ export function DocumentPage() {
               <SegmentedControlItem value="full" label="Подробно" />
             </SegmentedControl>
             <p className="text-ui whitespace-pre-line text-black">
-              {(mode === 'short' ? data.summary : data.fullSummary) ?? 'Сводка ещё готовится.'}
+              {(mode === 'short' ? data.summary : data.fullSummary) ?? 'Сводки пока нет — сформируйте её по тексту документа.'}
             </p>
+            <button
+              type="button"
+              onClick={() => analyze.mutate()}
+              disabled={analyze.isPending}
+              className="inline-flex w-fit items-center gap-1.5 rounded-sm text-ui text-brand-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring disabled:cursor-wait disabled:opacity-70"
+            >
+              <RefreshCw aria-hidden className={cn('size-3.5', analyze.isPending && 'motion-safe:animate-spin')} />
+              {analyze.isPending ? 'Пересчитываем…' : data.summary ? 'Пересчитать сводку' : 'Сформировать сводку'}
+            </button>
+            <DocumentTextEditor key={data.id} document={data} />
             {data.url && (
               <a
                 href={data.url}

@@ -15,7 +15,6 @@ import { useDocuments } from '@/features/documents/use-documents'
 import type { DocumentPreview } from '@/features/documents/schema'
 import { cn } from '@/lib/utils'
 import { media } from '@/shared/lib/breakpoints'
-import { useDebouncedValue } from '@/shared/lib/use-debounced-value'
 import { Pagination } from '@/shared/ui/pagination'
 
 type SheetState = { fromList?: boolean } | null
@@ -39,8 +38,33 @@ export function DocumentsPage() {
   }
   const hasFilters = Boolean(filters.query || filters.importance || filters.type)
 
-  const [search, setSearch] = useState(query)
-  const debouncedSearch = useDebouncedValue(search.trim(), 300)
+  const [searchState, setSearchState] = useState({ query, value: query })
+  if (searchState.query !== query) setSearchState({ query, value: query })
+  const search = searchState.query === query ? searchState.value : query
+  const setSearch = (value: string) => setSearchState({ query, value })
+  const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const setParamsRef = useRef(setSearchParams)
+  useEffect(() => { setParamsRef.current = setSearchParams }, [setSearchParams])
+  useEffect(() => {
+    if (searchTimer.current) clearTimeout(searchTimer.current)
+  }, [query])
+  useEffect(() => () => {
+    if (searchTimer.current) clearTimeout(searchTimer.current)
+  }, [])
+
+  const changeSearch = (value: string) => {
+    setSearch(value)
+    if (searchTimer.current) clearTimeout(searchTimer.current)
+    searchTimer.current = setTimeout(() => {
+      setParamsRef.current((params) => {
+        if (value.trim()) params.set('q', value.trim())
+        else params.delete('q')
+        params.delete('page')
+        params.delete('doc')
+        return params
+      }, { replace: true })
+    }, 300)
+  }
   const { data, isError, isPlaceholderData, refetch, isRefetching } = useDocuments(filters)
   const listRef = useRef<HTMLElement>(null)
 
@@ -75,7 +99,7 @@ export function DocumentsPage() {
   }
 
   useEffect(() => {
-    if (!data || data.items.length > 0 || page === 1) return
+    if (!data || isPlaceholderData || data.items.length > 0 || page === 1) return
     const lastPage = Math.max(1, Math.ceil(data.total / data.pageSize))
     setSearchParams(
       (params) => {
@@ -85,20 +109,7 @@ export function DocumentsPage() {
       },
       { replace: true },
     )
-  }, [data, page, setSearchParams])
-
-  useEffect(() => {
-    if (debouncedSearch === query) return
-    setSearchParams(
-      (params) => {
-        if (debouncedSearch) params.set('q', debouncedSearch)
-        else params.delete('q')
-        params.delete('page')
-        return params
-      },
-      { replace: true, state: location.state },
-    )
-  }, [debouncedSearch, query, setSearchParams, location.state])
+  }, [data, isPlaceholderData, page, setSearchParams])
 
   const selectDocument = (id: string) => {
     if (id === selectedParam) return
@@ -117,6 +128,7 @@ export function DocumentsPage() {
   }
 
   const resetFilters = () => {
+    if (searchTimer.current) clearTimeout(searchTimer.current)
     setSearch('')
     updateParams((params) => {
       params.delete('q')
@@ -135,7 +147,7 @@ export function DocumentsPage() {
       <div className="mt-3 flex flex-wrap items-center gap-3 lg:mt-5 lg:max-w-[924px] lg:flex-nowrap lg:gap-5">
         <label
           className={cn(
-            'group relative flex h-[30px] w-full items-center rounded-[8px] border border-brand-input-border bg-white lg:w-auto lg:min-w-0 lg:flex-1',
+            'group relative flex h-11 w-full lg:h-[30px] items-center rounded-[8px] border border-brand-input-border bg-white lg:w-auto lg:min-w-0 lg:flex-1',
             'motion-safe:transition-colors motion-safe:duration-150 hover:not-focus-within:border-brand-row-border focus-within:border-brand-control',
           )}
         >
@@ -148,7 +160,8 @@ export function DocumentsPage() {
           <input
             type="search"
             value={search}
-            onChange={(event) => setSearch(event.target.value)}
+            maxLength={500}
+            onChange={(event) => changeSearch(event.target.value)}
             placeholder="Поиск..."
             enterKeyHint="search"
             autoComplete="off"

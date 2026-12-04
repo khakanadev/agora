@@ -37,7 +37,7 @@ export function FilterMenu<Value extends string>({ label, emptyLabel, value, opt
           type="button"
           {...props}
           aria-label={`${label}: ${current?.label ?? emptyLabel}`}
-          className="inline-flex h-[30px] shrink-0 items-center gap-2.5 rounded-[4px] bg-brand-control px-3.5 text-ui-sm font-semibold whitespace-nowrap text-white transition-colors hover:bg-brand-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="inline-flex h-11 shrink-0 lg:h-[30px] items-center gap-2.5 rounded-[4px] bg-brand-control px-3.5 text-ui-sm font-semibold whitespace-nowrap text-white transition-colors hover:bg-brand-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <span className="grid text-left">
             {choices.map((choice) => (

@@ -33,7 +33,12 @@ export function useSeenDocuments() {
   const markSeen = useCallback((ids: string[]) => {
     if (ids.every((id) => snapshot.has(id))) return
     snapshot = new Set([...snapshot, ...ids])
-    localStorage.setItem(storageKey, JSON.stringify([...snapshot]))
+    try {
+      localStorage.setItem(storageKey, JSON.stringify([...snapshot]))
+    } catch {
+      listeners.forEach((listener) => listener())
+      return
+    }
     listeners.forEach((listener) => listener())
   }, [])
 
