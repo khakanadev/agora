@@ -25,7 +25,7 @@ export function DraftsButton({ onClick }: { onClick: () => void }) {
     >
       <FolderOpen aria-hidden className="size-4" strokeWidth={2} />
       Мои черновики
-      {count > 0 && <span className="font-normal text-brand-muted">· {count}</span>}
+      {count > 0 && <span className="font-normal">· {count}</span>}
     </button>
   )
 }

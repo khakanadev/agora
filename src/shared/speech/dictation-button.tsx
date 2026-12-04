@@ -36,7 +36,7 @@ function Dictation({ value, onChange, label, isDisabled = false, className }: Di
         title={isListening ? 'Остановить диктовку' : 'Надиктовать голосом'}
         className={cn(
           'inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50 lg:size-8',
-          isListening ? 'bg-brand-primary text-white hover:bg-brand-primary-hover' : 'text-brand-muted hover:bg-brand-row-selected-bg hover:text-brand-accent',
+          isListening ? 'bg-brand-primary text-white hover:bg-brand-primary-hover' : 'text-brand-muted group-focus-within:text-brand-accent hover:bg-brand-row-selected-bg hover:text-brand-accent',
           className,
         )}
       >

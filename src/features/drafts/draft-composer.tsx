@@ -41,7 +41,7 @@ export function RevisionComposer({ toolbar, instruction, onInstructionChange, no
       <form
         onSubmit={submit}
         aria-busy={isPending}
-        className="mt-2 flex flex-col gap-3 rounded-[10px] border border-brand-control bg-brand-row-bg p-3 focus-within:ring-2 focus-within:ring-brand-row-border lg:min-h-[58px] lg:flex-row lg:items-center lg:gap-4 lg:py-[10px] lg:pr-[13px] lg:pl-[15px]"
+        className="group mt-2 flex flex-col gap-3 rounded-[10px] border border-brand-control bg-brand-row-bg p-3 hover:border-brand-primary hover:bg-white focus-within:border-brand-primary focus-within:bg-white focus-within:ring-2 focus-within:ring-brand-row-border motion-safe:transition-[border-color,background-color,box-shadow] motion-safe:duration-150 lg:min-h-[58px] lg:flex-row lg:items-center lg:gap-4 lg:py-[10px] lg:pr-[13px] lg:pl-[15px]"
       >
         <label htmlFor="draft-instruction" className="sr-only">
           Что изменить в черновике

@@ -88,7 +88,7 @@ export function DraftForm(props: DraftFormProps) {
                 {part.label}
                 <span className="text-brand-alert">*</span>
               </span>
-              <span className="relative block">
+              <span className="group relative block">
                 <textarea
                   ref={register(part.key)}
                   disabled={isPending}
@@ -99,8 +99,9 @@ export function DraftForm(props: DraftFormProps) {
                   aria-invalid={invalid.includes(part.key) || undefined}
                   aria-describedby={notice ? noticeId : undefined}
                   className={cn(
-                    'min-h-28 w-full resize-none rounded-[10px] border bg-brand-row-bg py-3 pr-14 pl-[15px] lg:pr-12 text-base text-brand-ink outline-none transition-colors placeholder:text-brand-muted focus:ring-2 focus:ring-brand-row-border lg:min-h-0 lg:text-ui-md',
-                    invalid.includes(part.key) ? 'border-brand-alert' : 'border-brand-control',
+                    'min-h-28 w-full resize-none rounded-[10px] border bg-brand-row-bg py-3 pr-14 pl-[15px] lg:pr-12 text-base text-brand-ink outline-none placeholder:text-brand-muted lg:min-h-0 lg:text-ui-md',
+                    'motion-safe:transition-[border-color,background-color,box-shadow] motion-safe:duration-150 hover:bg-white focus:bg-white focus:ring-2 focus:ring-brand-row-border',
+                    invalid.includes(part.key) ? 'border-brand-alert' : 'border-brand-control hover:border-brand-primary focus:border-brand-primary',
                     part.rows,
                   )}
                 />
@@ -236,9 +237,10 @@ function Field({ label, isRequired = false, isInvalid = false, className, ...pro
         aria-required={isRequired || undefined}
         aria-invalid={isInvalid || undefined}
         className={cn(
-          'h-11 w-full rounded-[10px] border bg-brand-divider px-3.5 text-base text-brand-ink outline-none transition-colors focus:border-brand-control focus:bg-white lg:h-10 lg:text-ui',
+          'h-11 w-full rounded-[10px] border bg-brand-divider px-3.5 text-base text-brand-ink outline-none focus:bg-white lg:h-10 lg:text-ui',
+          'motion-safe:transition-[border-color,background-color] motion-safe:duration-150',
           isFilled && 'pt-3.5',
-          isInvalid ? 'border-brand-alert' : 'border-transparent',
+          isInvalid ? 'border-brand-alert' : 'border-transparent hover:not-focus:border-brand-row-border focus:border-brand-control',
           className,
         )}
         {...props}
