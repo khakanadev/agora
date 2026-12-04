@@ -27,7 +27,7 @@ const fieldNames: Partial<Record<DraftFieldKey, string>> = {
 }
 
 function initialFields(prompt: string | null): DraftFields {
-  return { ...testRequisites, title: '', date: '', preamble: '', body: prompt ?? '', conclusion: '' }
+  return { ...testRequisites, title: '', preamble: '', body: prompt ?? '', conclusion: '' }
 }
 
 export function DraftPage() {
@@ -74,7 +74,7 @@ export function DraftPage() {
       queryClient.setQueryData(draftQuery(created.id).queryKey, created)
       void refreshRecent()
       if (!mounted.current) return
-      setFields((current) => ({ ...current, title: '', date: '', preamble: '', body: '', conclusion: '' }))
+      setFields((current) => ({ ...current, title: '', preamble: '', body: '', conclusion: '' }))
       setSubtype(null)
       setExample(null)
       setSearchParams((params) => {

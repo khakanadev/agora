@@ -219,7 +219,6 @@ export type Requisites = {
 
 export type DraftFields = Requisites & {
   title: string
-  date: string
   preamble: string
   body: string
   conclusion: string

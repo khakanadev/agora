@@ -24,7 +24,6 @@ export function createDraft({ type, subtype, fields, exampleText }: DraftRequest
       document_type: type,
       subtype: subtype ?? undefined,
       title: optional(fields.title),
-      document_date: optional(fields.date),
       preamble: fields.preamble.trim(),
       body: fields.body.trim(),
       conclusion: fields.conclusion.trim(),

@@ -182,15 +182,6 @@ export function DraftForm(props: DraftFormProps) {
               <span className="truncate">{exampleName ?? 'Пример документа'}</span>
               <Paperclip aria-hidden className="size-4 shrink-0 text-brand-primary" strokeWidth={2.25} />
             </button>
-            <Field
-              ref={register('date')}
-              label="Дата акта"
-              title="Например, 04.12.2026"
-              inputMode="numeric"
-              disabled={isPending}
-              value={fields.date}
-              onChange={(event) => onFieldsChange({ date: event.target.value })}
-            />
           </div>
           <div className="flex flex-col gap-5">
             {requisites.map((field) => (
