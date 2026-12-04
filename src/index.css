@@ -33,6 +33,8 @@
   --color-ring: var(--ring);
   --color-brand-accent: var(--brand-accent);
   --color-brand-primary: var(--brand-primary);
+  --color-brand-primary-hover: var(--brand-primary-hover);
+  --color-brand-page-bg: var(--brand-page-bg);
   --color-brand-control: var(--brand-control);
   --color-brand-muted: var(--brand-muted);
   --color-brand-alert: var(--brand-alert);

@@ -165,7 +165,7 @@ export function DocumentsPage() {
             placeholder="Поиск..."
             enterKeyHint="search"
             autoComplete="off"
-            className="h-full w-full rounded-[8px] bg-transparent pr-3 pl-[36px] text-ui text-black outline-none placeholder:text-brand-muted"
+            className="h-full w-full rounded-[8px] bg-transparent pr-3 pl-[36px] text-ui text-brand-ink outline-none placeholder:text-brand-muted"
           />
         </label>
         <FilterMenu
@@ -257,7 +257,7 @@ function DocumentSheet({ document }: { document: DocumentPreview }) {
   return (
     <>
       <DrawerHeader className="pt-2 group-data-[swipe-axis=y]/drawer-popup:text-left">
-        <DrawerTitle className="text-ui leading-[22px] font-medium text-black">{document.title}</DrawerTitle>
+        <DrawerTitle className="text-ui leading-[22px] font-medium text-brand-ink">{document.title}</DrawerTitle>
       </DrawerHeader>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-3 pb-[calc(1rem+var(--safe-bottom))]">
         <DocumentPanel document={document} hasTitle={false} />

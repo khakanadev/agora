@@ -60,7 +60,7 @@ export function HeaderNav() {
                 className={cn(
                   'flex h-[34px] items-center rounded-full px-4 text-ui font-medium transition-colors duration-200',
                   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-                  isActive ? 'text-white' : 'text-brand-nav-idle hover:text-black',
+                  isActive ? 'text-white' : 'text-brand-nav-idle hover:text-brand-ink',
                 )}
               >
                 {item.label}

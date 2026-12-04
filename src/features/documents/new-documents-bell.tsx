@@ -54,7 +54,7 @@ export function NewDocumentsBell() {
       menuMaxHeight={420}
       onOpenChange={handleOpenChange}
       header={
-        <p className="flex items-baseline justify-between gap-3 px-3 pt-2 text-ui font-semibold text-black">
+        <p className="flex items-baseline justify-between gap-3 px-3 pt-2 text-ui font-semibold text-brand-ink">
           Свежие документы
           {total !== undefined && <span className="text-ui-sm font-normal text-brand-muted">Всего в базе: {total}</span>}
         </p>

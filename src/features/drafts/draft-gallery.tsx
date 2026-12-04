@@ -80,14 +80,14 @@ function DraftCard({ draft, profile, onOpen }: { draft: Draft; profile: DraftPro
         className="flex aspect-[210/297] w-full flex-col items-center gap-2 overflow-hidden rounded-[10px] border border-brand-panel-border bg-white px-3.5 pt-4 transition-colors group-hover:border-brand-row-border group-hover:bg-brand-row-bg"
       >
         <span className="shrink-0 text-ui-sm font-semibold tracking-[0.2em] text-brand-muted uppercase">{profile?.printedKind ?? 'Проект'}</span>
-        <span className="line-clamp-4 shrink-0 text-center text-ui-sm font-semibold text-black">{title}</span>
+        <span className="line-clamp-4 shrink-0 text-center text-ui-sm font-semibold text-brand-ink">{title}</span>
         <span className="mt-2 flex min-h-0 w-full flex-col gap-1.5 overflow-hidden">
           {lineWidths.map((width, index) => (
             <span key={index} className={cn('h-1 rounded-full bg-brand-track', width)} />
           ))}
         </span>
       </span>
-      <span className="line-clamp-2 text-ui font-medium text-black group-hover:text-brand-accent">{title}</span>
+      <span className="line-clamp-2 text-ui font-medium text-brand-ink group-hover:text-brand-accent">{title}</span>
       <span className="-mt-1.5 text-ui text-brand-muted">
         {formatDate(draft.updatedAt.slice(0, 10))} · версия {draft.version}
       </span>

@@ -27,7 +27,7 @@ export function CheckPage() {
           type="button"
           disabled={!target}
           onClick={proceed}
-          className="mx-auto h-12 w-full max-w-[400px] rounded-[4px] bg-brand-primary pt-1 text-ui font-semibold text-white transition-colors hover:bg-brand-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-brand-primary"
+          className="mx-auto h-12 w-full max-w-[400px] rounded-[4px] bg-brand-primary pt-1 text-ui font-semibold text-white transition-colors hover:bg-brand-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-brand-primary"
         >
           {state.status === 'error' && target ? 'Проверить ещё раз' : 'Продолжить'}
         </button>

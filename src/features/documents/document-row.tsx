@@ -25,7 +25,7 @@ export function DocumentRow({ document, isSelected, onSelect, onOpen }: Document
         isSelected && 'bg-brand-row-selected-bg',
       )}
     >
-      <span className="line-clamp-3 text-ui font-medium text-black lg:line-clamp-2 lg:max-w-[716px]">{document.title}</span>
+      <span className="line-clamp-3 text-ui font-medium text-brand-ink lg:line-clamp-2 lg:max-w-[716px]">{document.title}</span>
       <span className="flex shrink-0 items-center gap-1.5">
         {document.publishedAt && (
           <time dateTime={document.publishedAt} className="mr-0.5 text-ui text-brand-muted">

@@ -51,9 +51,9 @@ export function StatusMark({ kind, className }: { kind: keyof typeof marks; clas
 type ActionButtonProps = ComponentProps<'button'> & { tone?: 'soft' | 'primary' | 'cancel' }
 
 const tones = {
-  soft: 'bg-brand-button-soft text-black hover:brightness-95',
-  primary: 'bg-brand-primary text-white hover:bg-brand-accent',
-  cancel: 'bg-brand-cancel-bg text-black hover:brightness-95',
+  soft: 'bg-brand-button-soft text-brand-ink hover:brightness-95',
+  primary: 'bg-brand-primary text-white hover:bg-brand-primary-hover',
+  cancel: 'bg-brand-cancel-bg text-brand-ink hover:brightness-95',
 }
 
 export function ActionButton({ tone = 'soft', className, ...props }: ActionButtonProps) {

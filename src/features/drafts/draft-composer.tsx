@@ -63,12 +63,12 @@ export function RevisionComposer({ toolbar, instruction, onInstructionChange, no
           autoComplete="off"
           aria-describedby={notice ? noticeId : undefined}
           aria-invalid={notice ? true : undefined}
-          className="field-sizing-content max-h-40 min-h-11 w-full resize-none bg-transparent py-3 text-base text-black outline-none placeholder:text-brand-muted lg:min-h-0 lg:py-0 lg:text-ui-md"
+          className="field-sizing-content max-h-40 min-h-11 w-full resize-none bg-transparent py-3 text-base text-brand-ink outline-none placeholder:text-brand-muted lg:min-h-0 lg:py-0 lg:text-ui-md"
         />
         <button
           type="submit"
           aria-disabled={isPending || isUnavailable}
-          className="inline-flex h-11 shrink-0 items-center justify-center gap-[9px] rounded-[6px] bg-brand-primary pr-[13px] pl-[17px] text-ui font-semibold whitespace-nowrap text-white transition-colors hover:bg-brand-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-disabled:cursor-progress aria-disabled:opacity-80 lg:h-9"
+          className="inline-flex h-11 shrink-0 items-center justify-center gap-[9px] rounded-[6px] bg-brand-primary pr-[13px] pl-[17px] text-ui font-semibold whitespace-nowrap text-white transition-colors hover:bg-brand-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-disabled:cursor-progress aria-disabled:opacity-80 lg:h-9"
         >
           {isPending ? 'Дорабатываем' : 'Доработать'}
           {isPending ? (

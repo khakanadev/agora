@@ -19,7 +19,8 @@ export const theme = defineTheme({
     '--color-icon-accent': palette['accent-text'],
     '--color-on-accent': '#ffffff',
     '--focus-outline-color': palette.accent,
-    '--color-background-body': '#ffffff',
+    '--color-background-body': palette['page-bg'],
+    '--color-text-primary': palette.ink,
     '--color-background-muted': palette['surface-muted'],
   },
 })

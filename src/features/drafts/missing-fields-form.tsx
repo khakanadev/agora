@@ -92,13 +92,13 @@ export function MissingFieldsForm({ draft }: { draft: Draft }) {
       aria-labelledby="draft-questions-title"
       className="flex flex-col gap-3 rounded-[10px] border border-brand-panel-border bg-brand-panel-bg px-3.5 py-3"
     >
-      <h2 id="draft-questions-title" className="flex items-center gap-2 text-ui font-semibold text-black">
+      <h2 id="draft-questions-title" className="flex items-center gap-2 text-ui font-semibold text-brand-ink">
         Нужно уточнить
         <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[3px] border border-brand-medium-border bg-brand-medium-bg px-1 text-ui-sm font-semibold">{draft.missingFields.length}</span>
       </h2>
       {currentOutcome && (
         <div ref={resultRef} tabIndex={-1} role="status" className="flex flex-col gap-1 rounded-[4px] border border-brand-input-border bg-white px-2 py-1.5 outline-none">
-          <p className="text-ui font-medium text-black">{outcomeSummary(currentOutcome)}</p>
+          <p className="text-ui font-medium text-brand-ink">{outcomeSummary(currentOutcome)}</p>
           {currentOutcome.notes.length > 0 && (
             <ul className="flex list-disc flex-col gap-0.5 pl-3.5 text-ui-sm text-brand-nav-idle">
               {currentOutcome.notes.map((note, index) => <li key={index}>{note}</li>)}
@@ -113,7 +113,7 @@ export function MissingFieldsForm({ draft }: { draft: Draft }) {
       )}
       {draft.missingFields.map((field) => (
         <label key={field.path} className="flex flex-col gap-1">
-          <span className="text-ui font-medium text-black">{field.question}</span>
+          <span className="text-ui font-medium text-brand-ink">{field.question}</span>
           <textarea
             rows={2}
             disabled={isPending}
@@ -122,7 +122,7 @@ export function MissingFieldsForm({ draft }: { draft: Draft }) {
               setNotice(null)
               setAnswers((current) => ({ ...current, [field.path]: event.target.value }))
             }}
-            className="field-sizing-content min-h-11 resize-none rounded-[8px] border border-brand-input-border bg-white px-3 py-2 text-base text-black outline-none transition-colors placeholder:text-brand-muted hover:not-focus:border-brand-row-border focus:border-brand-control lg:min-h-[30px] lg:py-[5px] lg:text-ui"
+            className="field-sizing-content min-h-11 resize-none rounded-[8px] border border-brand-input-border bg-white px-3 py-2 text-base text-brand-ink outline-none transition-colors placeholder:text-brand-muted hover:not-focus:border-brand-row-border focus:border-brand-control lg:min-h-[30px] lg:py-[5px] lg:text-ui"
           />
           {rejectedPaths.has(field.path) && (
             <span className="text-ui-sm text-brand-high-text">
@@ -133,7 +133,7 @@ export function MissingFieldsForm({ draft }: { draft: Draft }) {
       ))}
       {suggestions.length > 0 && (
         <div className="flex flex-col gap-1.5 rounded-[4px] border border-brand-input-border bg-white p-2">
-          <p className="text-ui font-medium text-black">Акты из реестра сервера</p>
+          <p className="text-ui font-medium text-brand-ink">Акты из реестра сервера</p>
           <p className="text-ui-sm text-brand-nav-idle">
             Нажмите на акт, чтобы подставить его реквизиты в ответ. Похожий акт проверьте на применимость.
           </p>
@@ -149,7 +149,7 @@ export function MissingFieldsForm({ draft }: { draft: Draft }) {
               className="flex min-h-11 w-full flex-col items-start gap-0.5 rounded-[4px] border border-brand-row-border bg-brand-row-bg px-2 py-1.5 text-left transition-colors hover:bg-brand-row-selected-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50 lg:min-h-0"
             >
               <span className="text-ui-sm font-semibold text-brand-control">{exact ? 'Точное совпадение' : 'Похожий акт'}</span>
-              <span className="text-ui-sm text-black">{actAnswer(act)}</span>
+              <span className="text-ui-sm text-brand-ink">{actAnswer(act)}</span>
             </button>
           ))}
         </div>
@@ -164,7 +164,7 @@ export function MissingFieldsForm({ draft }: { draft: Draft }) {
         type="submit"
         disabled={isPending || !canSubmit}
         aria-disabled={isPending}
-        className="h-11 rounded-[4px] bg-brand-primary px-4 text-ui font-semibold text-white transition-colors hover:bg-brand-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-progress aria-disabled:opacity-80 lg:h-[30px] lg:self-end lg:text-ui-sm"
+        className="h-11 rounded-[4px] bg-brand-primary px-4 text-ui font-semibold text-white transition-colors hover:bg-brand-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-progress aria-disabled:opacity-80 lg:h-[30px] lg:self-end lg:text-ui-sm"
       >
         {answer.isPending ? 'Обновляем проект…' : hasRejected ? 'Отправить снова' : 'Ответить'}
       </button>

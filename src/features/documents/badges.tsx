@@ -67,7 +67,7 @@ export function TypeChip({ type }: { type: DocumentType }) {
 
 function Chip({ className, children }: { className: string; children: string }) {
   return (
-    <span className={cn('flex h-[26px] flex-1 items-center justify-center rounded-[4px] border text-ui-sm text-black', className)}>
+    <span className={cn('flex h-[26px] flex-1 items-center justify-center rounded-[4px] border text-ui-sm text-brand-ink', className)}>
       {children}
     </span>
   )
