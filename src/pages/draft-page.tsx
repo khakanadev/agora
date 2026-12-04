@@ -3,7 +3,8 @@ import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useNavigate, useSearchParams } from 'react-router'
-import { createDraft, errorMessage, reviseDraft, uploadExample } from '@/features/drafts/api'
+import { createDraft, errorMessage, reviseDraft, uploadBasisDocument } from '@/features/drafts/api'
+import { basisLimit } from '@/features/drafts/basis'
 import { RevisionComposer } from '@/features/drafts/draft-composer'
 import { DraftForm, type DraftFieldKey } from '@/features/drafts/draft-form'
 import { DraftsButton, DraftsDrawer } from '@/features/drafts/drafts-drawer'
@@ -13,11 +14,14 @@ import { testRequisites } from '@/features/drafts/dictionaries'
 import { draftProfilesQuery, draftQuery, recentDraftsQuery } from '@/features/drafts/queries'
 import { draftContentKey, instructionLimits, isDraftType, type Draft, type DraftFields, type DraftRequest, type DraftType } from '@/features/drafts/schema'
 import { useDraftProgress } from '@/features/drafts/use-draft-progress'
+import type { DocumentPreview } from '@/features/documents/schema'
 import { ApiError } from '@/shared/api/http'
 import { haptic } from '@/shared/platform/platform'
 import { looksLikeNonsense } from '@/shared/text/nonsense'
 
 const partMin = 3
+
+const maxBasisBytes = 50 * 1024 * 1024
 
 const fieldNames: Partial<Record<DraftFieldKey, string>> = {
   title: 'название акта',
@@ -48,7 +52,7 @@ export function DraftPage() {
   const [subtype, setSubtype] = useState<string | null>(null)
   const [isPanelOpen, setPanelOpen] = useState(true)
   const [instruction, setInstruction] = useState('')
-  const [example, setExample] = useState<{ filename: string; text: string } | null>(null)
+  const [basis, setBasis] = useState<DocumentPreview[]>([])
   const [notice, setNotice] = useState<string | null>(null)
   const fieldRefs = useRef<Partial<Record<DraftFieldKey, HTMLTextAreaElement | HTMLInputElement | null>>>({})
   const instructionRef = useRef<HTMLTextAreaElement>(null)
@@ -76,7 +80,7 @@ export function DraftPage() {
       if (!mounted.current) return
       setFields((current) => ({ ...current, title: '', preamble: '', body: '', conclusion: '' }))
       setSubtype(null)
-      setExample(null)
+      setBasis([])
       setSearchParams((params) => {
         params.set('draft', created.id)
         if (created.type) params.set('type', created.type)
@@ -104,15 +108,40 @@ export function DraftPage() {
     },
   })
 
-  const exampleUpload = useMutation({
-    mutationKey: ['drafts', 'write'],
-    mutationFn: uploadExample,
-    onSuccess: (value) => {
-      setExample(value)
+  const toggleBasis = (document: DocumentPreview) => {
+    setNotice(null)
+    setBasis((current) =>
+      current.some((item) => item.id === document.id)
+        ? current.filter((item) => item.id !== document.id)
+        : current.length < basisLimit
+          ? [...current, document]
+          : current,
+    )
+  }
+
+  const basisUpload = useMutation({
+    mutationKey: ['documents', 'upload'],
+    mutationFn: uploadBasisDocument,
+    onSuccess: (document) => {
+      void queryClient.invalidateQueries({ queryKey: ['documents'] })
+      if (!mounted.current) return
       setNotice(null)
+      setBasis((current) => (current.some((item) => item.id === document.id) || current.length >= basisLimit ? current : [...current, document]))
     },
-    onError: (error) => setNotice(errorMessage(error, 'Не удалось загрузить пример')),
+    onError: (error) => setNotice(errorMessage(error, 'Не удалось загрузить документ')),
   })
+
+  const uploadBasis = (file: File) => {
+    if (!/\.(pdf|docx|txt|md)$/i.test(file.name) || file.size === 0) {
+      setNotice('Выберите непустой PDF, DOCX, TXT или MD')
+      return
+    }
+    if (file.size > maxBasisBytes) {
+      setNotice('Файл больше 50 МБ')
+      return
+    }
+    basisUpload.mutate(file)
+  }
 
   const changeType = (next: DraftType) => {
     if (isPending) return
@@ -157,7 +186,7 @@ export function DraftPage() {
       fieldRefs.current[firstNonsense]?.focus()
       return
     }
-    generate.mutate({ type, subtype, fields, exampleText: example?.text })
+    generate.mutate({ type, subtype, fields, basisIds: basis.map((document) => document.id) })
   }
 
   const submitRevision = () => {
@@ -277,15 +306,10 @@ export function DraftPage() {
           onFieldsChange={changeFields}
           subtype={subtype}
           onSubtypeChange={setSubtype}
-          exampleName={example?.filename}
-          onExample={(file) => {
-            if (!/\.(pdf|docx|txt|md)$/i.test(file.name) || file.size === 0) {
-              setNotice('Выберите непустой PDF, DOCX, TXT или MD')
-              return
-            }
-            exampleUpload.mutate(file)
-          }}
-          onRemoveExample={() => setExample(null)}
+          basis={basis}
+          onBasisToggle={toggleBasis}
+          onBasisUpload={uploadBasis}
+          isBasisUploading={basisUpload.isPending}
           isPending={isPending}
           progress={`Генерация документа · ${progress.percent}%`}
           notice={notice}

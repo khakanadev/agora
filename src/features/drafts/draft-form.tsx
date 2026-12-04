@@ -1,11 +1,13 @@
-import { LoaderCircle, PanelLeftClose, PanelLeftOpen, Paperclip, Sparkles, X } from 'lucide-react'
-import { useId, useRef, type ComponentProps, type FormEvent, type ReactNode, type RefObject } from 'react'
+import { LoaderCircle, PanelLeftClose, PanelLeftOpen, Sparkles, X } from 'lucide-react'
+import { useId, type ComponentProps, type FormEvent, type ReactNode, type RefObject } from 'react'
 import { cn } from '@/lib/utils'
+import type { DocumentPreview } from '@/features/documents/schema'
 import { DictationButton } from '@/shared/speech/dictation-button'
+import { basisTitle } from './basis'
+import { BasisMenu } from './basis-menu'
 import { DraftTemplateMenu } from './draft-template-menu'
 import { DraftTypeMenu } from './draft-type-menu'
 import type { DraftFields, DraftType } from './schema'
-import { fieldButtonClass } from './tool-button'
 
 export type DraftFieldKey = keyof DraftFields
 
@@ -19,9 +21,10 @@ type DraftFormProps = {
   onFieldsChange: (fields: Partial<DraftFields>) => void
   subtype: string | null
   onSubtypeChange: (subtype: string | null) => void
-  exampleName?: string
-  onExample: (file: File) => void
-  onRemoveExample: () => void
+  basis: DocumentPreview[]
+  onBasisToggle: (document: DocumentPreview) => void
+  onBasisUpload: (file: File) => void
+  isBasisUploading: boolean
   isPending: boolean
   progress: string
   notice: string | null
@@ -46,9 +49,8 @@ const requisites = [
 ] as const
 
 export function DraftForm(props: DraftFormProps) {
-  const { toolbar, isPanelOpen, onPanelOpenChange, type, onTypeChange, fields, onFieldsChange, subtype, onSubtypeChange, exampleName, onExample, onRemoveExample, isPending, progress, notice, invalid, onSubmit, fieldRefs, typeTriggerRef } = props
+  const { toolbar, isPanelOpen, onPanelOpenChange, type, onTypeChange, fields, onFieldsChange, subtype, onSubtypeChange, basis, onBasisToggle, onBasisUpload, isBasisUploading, isPending, progress, notice, invalid, onSubmit, fieldRefs, typeTriggerRef } = props
   const noticeId = useId()
-  const fileRef = useRef<HTMLInputElement>(null)
   const panelId = useId()
   const register = (key: DraftFieldKey) => (element: HTMLTextAreaElement | HTMLInputElement | null) => {
     fieldRefs.current[key] = element
@@ -134,13 +136,23 @@ export function DraftForm(props: DraftFormProps) {
                 {notice}
               </p>
             )}
-            {exampleName && (
-              <p className="flex items-center gap-1.5 text-ui text-brand-nav-idle">
-                Пример: <span className="min-w-0 truncate text-brand-ink">{exampleName}</span>
-                <button type="button" disabled={isPending} onClick={onRemoveExample} aria-label="Убрать пример" className="inline-flex size-11 items-center justify-center rounded-[4px] text-brand-muted hover:text-brand-ink lg:size-6">
-                  <X aria-hidden className="size-3.5" />
-                </button>
-              </p>
+            {basis.length > 0 && (
+              <ul aria-label="Правовые основания" className="flex flex-col">
+                {basis.map((document) => (
+                  <li key={document.id} className="flex items-center gap-1.5 text-ui text-brand-nav-idle">
+                    Основание: <span className="min-w-0 truncate text-brand-ink" title={basisTitle(document)}>{basisTitle(document)}</span>
+                    <button
+                      type="button"
+                      disabled={isPending}
+                      onClick={() => onBasisToggle(document)}
+                      aria-label={`Убрать основание: ${basisTitle(document)}`}
+                      className="inline-flex size-11 shrink-0 items-center justify-center rounded-[4px] text-brand-muted hover:text-brand-ink lg:size-6"
+                    >
+                      <X aria-hidden className="size-3.5" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
             )}
           </div>
         </div>
@@ -167,21 +179,7 @@ export function DraftForm(props: DraftFormProps) {
             />
             <DraftTypeMenu isDisabled={isPending} value={type} onChange={onTypeChange} triggerRef={typeTriggerRef} />
             <DraftTemplateMenu type={type} value={subtype} onChange={onSubtypeChange} isDisabled={isPending} />
-            <input
-              ref={fileRef}
-              type="file"
-              accept=".pdf,.docx,.txt,.md"
-              className="hidden"
-              onChange={(event) => {
-                const file = event.target.files?.[0]
-                if (file) onExample(file)
-                event.target.value = ''
-              }}
-            />
-            <button type="button" disabled={isPending} onClick={() => fileRef.current?.click()} className={fieldButtonClass} title={exampleName}>
-              <span className="truncate">{exampleName ?? 'Пример документа'}</span>
-              <Paperclip aria-hidden className="size-4 shrink-0 text-brand-primary" strokeWidth={2.25} />
-            </button>
+            <BasisMenu selected={basis} onToggle={onBasisToggle} onUpload={onBasisUpload} isUploading={isBasisUploading} isDisabled={isPending} />
           </div>
           <div className="flex flex-col gap-5">
             {requisites.map((field) => (

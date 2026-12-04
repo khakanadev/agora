@@ -1,6 +1,6 @@
-import { z } from 'zod'
 import { runDraft, type DraftProgressHandler } from './draft-socket'
 import { ApiError, request } from '@/shared/api/http'
+import { documentPageSchema, documentPreviewSchema } from '@/features/documents/schema'
 import { draftListSchema, draftProfilesSchema, draftSchema, draftSubtypesSchema, type DraftRequest, type DraftType } from './schema'
 
 export function fetchDraftProfiles(signal?: AbortSignal) {
@@ -15,7 +15,7 @@ export function fetchDraft(id: string, signal?: AbortSignal) {
   return request(`/api/v1/drafts/${encodeURIComponent(id)}`, draftSchema, { signal })
 }
 
-export function createDraft({ type, subtype, fields, exampleText }: DraftRequest, onProgress?: DraftProgressHandler) {
+export function createDraft({ type, subtype, fields, basisIds }: DraftRequest, onProgress?: DraftProgressHandler) {
   const optional = (value: string) => value.trim() || undefined
 
   return runDraft({
@@ -27,7 +27,7 @@ export function createDraft({ type, subtype, fields, exampleText }: DraftRequest
       preamble: fields.preamble.trim(),
       body: fields.body.trim(),
       conclusion: fields.conclusion.trim(),
-      example_text: exampleText,
+      basis_document_ids: basisIds.length > 0 ? basisIds : undefined,
       signer_position: optional(fields.signerPosition),
       signer_name: optional(fields.signerName),
       executor_name: optional(fields.executorName),
@@ -49,10 +49,15 @@ export function answerDraft(id: string, answers: Record<string, string>, onProgr
   return runDraft({ action: 'answers', draft_id: id, answers }, onProgress)
 }
 
-export function uploadExample(file: File) {
+export function uploadBasisDocument(file: File) {
   const body = new FormData()
   body.append('file', file)
-  return request('/api/v1/drafts/example', z.object({ filename: z.string(), text: z.string().max(30_000), chars: z.number().int() }), { method: 'POST', body })
+  return request('/api/v1/documents/upload', documentPreviewSchema, { method: 'POST', body })
+}
+
+export async function fetchBasisLibrary(signal?: AbortSignal) {
+  const data = await request('/api/v1/documents?source=user_upload&limit=100', documentPageSchema, { signal })
+  return data.items
 }
 
 export function errorMessage(error: unknown, fallback: string) {

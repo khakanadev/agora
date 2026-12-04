@@ -228,7 +228,7 @@ export type DraftRequest = {
   type: DraftType
   subtype: string | null
   fields: DraftFields
-  exampleText?: string
+  basisIds: string[]
 }
 
 export const instructionLimits = { min: 3, max: 10_000 }
