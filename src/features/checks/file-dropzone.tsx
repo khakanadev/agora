@@ -91,8 +91,8 @@ export function FileDropzone({ state, onSelect, onReset }: FileDropzoneProps) {
             onClick={pick}
             aria-describedby={hintId}
             className={cn(
-              'mt-3.75 h-11 rounded-[8px] border border-brand-input-border px-3.25 text-sm text-brand-muted transition-colors lg:h-8',
-              'hover:border-brand-row-border hover:text-brand-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+              'mt-3.75 h-11 rounded-[8px] border border-brand-accent px-3.25 text-sm text-brand-accent transition-colors lg:h-8',
+              'hover:border-brand-primary-hover hover:text-brand-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
               isDragging ? 'bg-white' : 'bg-transparent',
             )}
           >
