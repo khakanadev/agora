@@ -6,9 +6,22 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
+  const target = env.API_PROXY_TARGET || 'http://127.0.0.1:8000'
+  const withToken = (path: string) => {
+    if (!env.API_TOKEN) return path
+    const url = new URL(path, 'http://proxy')
+    url.searchParams.set('token', env.API_TOKEN)
+    return `${url.pathname}${url.search}`
+  }
   const apiProxy: Record<string, ProxyOptions> = {
+    '/api/v1/checks/ws': {
+      target,
+      ws: true,
+      changeOrigin: true,
+      rewrite: withToken,
+    },
     '/api': {
-      target: env.API_PROXY_TARGET || 'http://127.0.0.1:8000',
+      target,
       changeOrigin: true,
       headers: env.API_TOKEN ? { 'X-API-Token': env.API_TOKEN } : {},
     },
@@ -38,6 +51,7 @@ export default defineConfig(({ mode }) => {
         },
         injectManifest: {
           globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
+          globIgnores: ['**/inter-{greek,greek-ext,vietnamese}-*.woff2'],
         },
         devOptions: {
           enabled: false,

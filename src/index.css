@@ -36,6 +36,12 @@
   --color-brand-control: var(--brand-control);
   --color-brand-muted: var(--brand-muted);
   --color-brand-alert: var(--brand-alert);
+  --color-brand-success: var(--brand-success);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-overlay: var(--brand-overlay);
+  --color-brand-track: var(--brand-track);
+  --color-brand-divider: var(--brand-divider);
+  --color-brand-file-stroke: var(--brand-file-stroke);
   --color-brand-nav-idle: var(--brand-nav-idle);
   --color-brand-row-bg: var(--brand-row-bg);
   --color-brand-row-selected-bg: var(--brand-row-selected-bg);
@@ -49,6 +55,9 @@
   --color-brand-medium-bg: var(--brand-medium-bg);
   --color-brand-low-border: var(--brand-low-border);
   --color-brand-low-bg: var(--brand-low-bg);
+  --color-brand-high-text: var(--brand-high-text);
+  --color-brand-medium-text: var(--brand-medium-text);
+  --color-brand-low-text: var(--brand-low-text);
   --color-brand-type-border: var(--brand-type-border);
   --color-brand-type-bg: var(--brand-type-bg);
   --text-ui: 12px;
