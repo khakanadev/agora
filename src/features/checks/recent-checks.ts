@@ -31,7 +31,11 @@ function subscribe(listener: () => void) {
 
 export function saveRecentCheck(report: CheckReport) {
   snapshot = [report, ...snapshot.filter((item) => item.review_id !== report.review_id)].slice(0, limit)
-  localStorage.setItem(storageKey, JSON.stringify(snapshot))
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(snapshot))
+  } catch {
+    snapshot = snapshot.slice(0, 1)
+  }
   listeners.forEach((listener) => listener())
 }
 

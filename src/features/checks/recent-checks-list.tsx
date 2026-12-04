@@ -1,12 +1,13 @@
+import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { cn } from '@/lib/utils'
 import { CheckRing } from './check-ring'
 import { checkStatusLabel } from './levels'
-import { useRecentChecks } from './recent-checks'
-import { reportTitle } from './schema'
+import { checksHistoryQuery } from './history'
 
 export function RecentChecksList() {
-  const checks = useRecentChecks()
+  const history = useQuery(checksHistoryQuery())
+  const checks = history.data?.items.slice(0, 10) ?? []
 
   return (
     <section aria-labelledby="recent-checks-title" className="rounded-[10px] border border-brand-panel-border bg-brand-panel-bg px-4 pt-3 pb-2.5">
@@ -14,7 +15,14 @@ export function RecentChecksList() {
         Последние проверенные файлы:
       </h2>
 
-      {checks.length === 0 ? (
+      {history.isPending ? (
+        <p role="status" className="py-4 text-ui text-brand-muted">Загружаем историю…</p>
+      ) : history.isError ? (
+        <p role="alert" className="py-4 text-ui text-brand-high-text">
+          Не удалось загрузить историю.{' '}
+          <button type="button" className="min-h-11 underline" onClick={() => void history.refetch()}>Повторить</button>
+        </p>
+      ) : checks.length === 0 ? (
         <p className="py-4 text-ui text-brand-muted">Здесь появятся документы, которые вы проверите.</p>
       ) : (
         <ul className="mt-2.75">
@@ -22,7 +30,7 @@ export function RecentChecksList() {
             <li key={check.review_id} className={cn(index > 0 && 'border-t border-brand-divider')}>
               <Link
                 to={`/check/${check.review_id}`}
-                aria-label={`${reportTitle(check)}. ${checkStatusLabel[check.status]}, ${check.scores.overall} из 100`}
+                aria-label={`${check.title || check.source_file || 'Документ без названия'}. ${checkStatusLabel[check.status]}, ${check.score} из 100`}
                 className="group flex min-h-11 items-center gap-3 rounded-md py-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 <span
@@ -31,10 +39,10 @@ export function RecentChecksList() {
                     index === 0 ? 'text-brand-primary' : 'text-brand-muted',
                   )}
                 >
-                  {reportTitle(check)}
+                  {check.title || check.source_file || 'Документ без названия'}
                 </span>
                 <span className="flex w-12 justify-center">
-                  <CheckRing status={check.status} score={check.scores.overall} />
+                  <CheckRing status={check.status} score={check.score} />
                 </span>
               </Link>
             </li>

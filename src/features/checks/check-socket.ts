@@ -3,7 +3,8 @@ import { checkEventSchema, checkReportSchema, type CheckReport } from './schema'
 
 export type CheckProgress =
   | { phase: 'upload'; loaded: number; total: number }
-  | { phase: 'check'; percent: number; message: string }
+  | { phase: 'stage'; stage: string; percent: number; message: string }
+  | { phase: 'waiting' }
 
 export class CheckError extends Error {
   constructor(message: string) {
@@ -34,10 +35,12 @@ type ProgressHandler = (progress: CheckProgress) => void
 class SocketUnavailable extends Error {}
 
 export async function runCheck(file: File, onProgress: ProgressHandler, signal: AbortSignal) {
+  signal.throwIfAborted()
   try {
     return await runOverSocket(file, onProgress, signal)
   } catch (error) {
     if (!(error instanceof SocketUnavailable)) throw error
+    signal.throwIfAborted()
     return runOverHttp(file, onProgress, signal)
   }
 }
@@ -55,7 +58,7 @@ function runOverHttp(file: File, onProgress: ProgressHandler, signal: AbortSigna
     request.upload.addEventListener('progress', (event) => {
       onProgress({ phase: 'upload', loaded: event.loaded, total: event.lengthComputable ? event.total : file.size })
     })
-    request.upload.addEventListener('load', () => onProgress({ phase: 'check', percent: 50, message: 'Проверка документа…' }))
+    request.upload.addEventListener('load', () => onProgress({ phase: 'waiting' }))
 
     request.addEventListener('load', () => {
       done()
@@ -76,6 +79,11 @@ function runOverHttp(file: File, onProgress: ProgressHandler, signal: AbortSigna
       reject(new DOMException('Проверка отменена', 'AbortError'))
     })
 
+    request.timeout = 300_000
+    request.addEventListener('timeout', () => {
+      done()
+      reject(new CheckError('Сервер не завершил проверку за 5 минут. Проверьте историю перед повтором.'))
+    })
     request.open('POST', new URL('/api/v1/checks', env.VITE_API_URL ?? window.location.origin))
     request.send(body)
   })
@@ -93,11 +101,13 @@ function runOverSocket(file: File, onProgress: ProgressHandler, signal: AbortSig
       if (settled) return
       settled = true
       cancelAnimationFrame(frame)
+      clearTimeout(timeout)
       signal.removeEventListener('abort', abort)
       action()
       if (socket.readyState === WebSocket.CONNECTING || socket.readyState === WebSocket.OPEN) socket.close()
     }
 
+    const timeout = window.setTimeout(() => finish(() => reject(new CheckError('Сервер не завершил проверку за 5 минут. Проверьте историю перед повтором.'))), 300_000)
     const abort = () => finish(() => reject(new DOMException('Проверка отменена', 'AbortError')))
     signal.addEventListener('abort', abort)
 
@@ -108,10 +118,14 @@ function runOverSocket(file: File, onProgress: ProgressHandler, signal: AbortSig
 
     socket.addEventListener('open', async () => {
       isOpen = true
-      const data = await file.arrayBuffer()
-      if (settled) return
-      socket.send(data)
-      trackUpload()
+      try {
+        const data = await file.arrayBuffer()
+        if (settled) return
+        socket.send(data)
+        trackUpload()
+      } catch {
+        finish(() => reject(new CheckError('Не удалось прочитать файл. Выберите его заново.')))
+      }
     })
 
     socket.addEventListener('message', (message) => {
@@ -123,7 +137,7 @@ function runOverSocket(file: File, onProgress: ProgressHandler, signal: AbortSig
         const report = event.report
         return finish(() => resolve(report))
       }
-      onProgress({ phase: 'check', percent: event.percent, message: event.message })
+      onProgress({ phase: 'stage', stage: event.stage, percent: event.percent, message: event.message })
     })
 
     const unavailable = () => new SocketUnavailable()

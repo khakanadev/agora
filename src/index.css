@@ -60,6 +60,17 @@
   --color-brand-low-text: var(--brand-low-text);
   --color-brand-type-border: var(--brand-type-border);
   --color-brand-type-bg: var(--brand-type-bg);
+  --color-brand-tool-bg: var(--brand-tool-bg);
+  --color-brand-hint-bg: var(--brand-hint-bg);
+  --color-brand-spark: var(--brand-spark);
+  --color-brand-cancel-bg: var(--brand-cancel-bg);
+  --color-brand-done-text: var(--brand-done-text);
+  --color-brand-pending-text: var(--brand-pending-text);
+  --color-brand-progress: var(--brand-progress);
+  --color-brand-progress-track: var(--brand-progress-track);
+  --color-brand-button-soft: var(--brand-button-soft);
+  --shadow-pill: 0 6px 16px -6px rgb(67 104 243 / 0.7);
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
   --text-ui: 12px;
   --text-ui--line-height: 20px;
   --text-ui-md: 12.5px;
@@ -137,4 +148,12 @@
 
 @utility pb-bottom-nav {
   padding-bottom: var(--bottom-nav-height);
+}
+
+@layer base {
+  @media print {
+    body:has([data-print-report]) :is(header, nav) {
+      display: none;
+    }
+  }
 }

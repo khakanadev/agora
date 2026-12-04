@@ -179,16 +179,26 @@ function FileCard({ state, onReset, onPick }: { state: Exclude<CheckState, { sta
 function progressPercent(state: Extract<CheckState, { status: 'running' }>) {
   const { progress } = state
   if (progress.phase === 'upload') return Math.round((progress.loaded / Math.max(progress.total, 1)) * 10)
+  if (progress.phase === 'waiting') return 10
   return Math.round(10 + progress.percent * 0.9)
 }
 
 function StatusLabel({ state }: { state: Exclude<CheckState, { status: 'idle' }> }) {
   if (state.status === 'running') {
-    const text = state.progress.phase === 'upload' ? 'Загрузка...' : state.progress.message || 'Проверка...'
+    const { progress } = state
+    const text = progress.phase === 'upload' ? 'Загрузка...' : (progress.phase === 'stage' && progress.message) || 'Проверка...'
     return (
       <span className="inline-flex min-w-0 items-center gap-1.5 text-brand-ink">
         <Loader aria-hidden className="size-3.5 shrink-0 text-brand-primary motion-safe:animate-spin" />
         <span className="truncate">{text}</span>
+      </span>
+    )
+  }
+  if (state.status === 'ready') {
+    return (
+      <span className="inline-flex items-center gap-1.5 text-brand-ink">
+        <CircleCheck aria-hidden className="size-3.5 fill-brand-primary text-white" />
+        Готов к проверке
       </span>
     )
   }

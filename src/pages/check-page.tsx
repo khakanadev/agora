@@ -1,12 +1,18 @@
 import { useNavigate } from 'react-router'
 import { FileDropzone } from '@/features/checks/file-dropzone'
 import { RecentChecksList } from '@/features/checks/recent-checks-list'
-import { useDocumentCheck } from '@/features/checks/use-document-check'
+import { clearCheck, selectFile, startCheck, useDocumentCheck, type CheckState } from '@/features/checks/use-document-check'
 
 export function CheckPage() {
   const navigate = useNavigate()
-  const { state, start, reset } = useDocumentCheck()
-  const reportId = state.status === 'done' ? state.report.review_id : null
+  const state = useDocumentCheck()
+  const target = continueTarget(state)
+
+  const proceed = () => {
+    if (!target) return
+    if (state.status === 'ready' || state.status === 'error') void startCheck()
+    navigate(target)
+  }
 
   return (
     <div className="mx-auto w-full max-w-[1366px] px-4 pb-10 lg:px-16">
@@ -15,19 +21,26 @@ export function CheckPage() {
       </h1>
 
       <div className="mx-auto mt-3 flex max-w-[817px] flex-col gap-5 lg:mt-5">
-        <FileDropzone state={state} onSelect={start} onReset={reset} />
+        <FileDropzone state={state} onSelect={selectFile} onReset={clearCheck} />
 
         <button
           type="button"
-          disabled={!reportId}
-          onClick={() => reportId && navigate(`/check/${reportId}`)}
+          disabled={!target}
+          onClick={proceed}
           className="mx-auto h-12 w-full max-w-[400px] rounded-[4px] bg-brand-primary pt-1 text-ui font-semibold text-white transition-colors hover:bg-brand-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-brand-primary"
         >
-          {state.status === 'running' ? 'Проверяем документ…' : 'Продолжить'}
+          {state.status === 'error' && target ? 'Проверить ещё раз' : 'Продолжить'}
         </button>
 
         <RecentChecksList />
       </div>
     </div>
   )
+}
+
+function continueTarget(state: CheckState) {
+  if (state.status === 'done') return `/check/${state.report.review_id}`
+  if (state.status === 'ready' || state.status === 'running') return '/check/analysis'
+  if (state.status === 'error' && state.progress) return '/check/analysis'
+  return null
 }
