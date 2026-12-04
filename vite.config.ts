@@ -14,7 +14,7 @@ export default defineConfig(({ mode }) => {
     return `${url.pathname}${url.search}`
   }
   const apiProxy: Record<string, ProxyOptions> = {
-    '/api/v1/checks/ws': {
+    '^/api/v1/(checks/ws|drafts/ws|ws)': {
       target,
       ws: true,
       changeOrigin: true,
@@ -25,6 +25,7 @@ export default defineConfig(({ mode }) => {
       changeOrigin: true,
       headers: env.API_TOKEN ? { 'X-API-Token': env.API_TOKEN } : {},
     },
+    '/ready': { target, changeOrigin: true },
   }
 
   return {

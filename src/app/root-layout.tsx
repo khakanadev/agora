@@ -4,6 +4,7 @@ import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { useServiceWorkerUpdate } from '@/shared/pwa/use-service-worker-update'
 import { RouterLink } from '@/shared/ui/router-link'
 import { AppHeader } from './app-header'
+import { BackendStatusBanner } from './backend-status-banner'
 import { BottomNav } from './bottom-nav'
 
 export function RootLayout() {
@@ -11,7 +12,18 @@ export function RootLayout() {
   useServiceWorkerUpdate()
 
   useEffect(() => {
-    document.querySelector<HTMLElement>('[data-page-title]')?.focus({ preventScroll: true })
+    const focusTitle = () => {
+      const title = document.querySelector<HTMLElement>('[data-page-title]')
+      title?.focus({ preventScroll: true })
+      return Boolean(title)
+    }
+    if (focusTitle()) return
+    const observer = new MutationObserver(() => {
+      if (focusTitle()) observer.disconnect()
+    })
+    const main = document.getElementById('content')
+    if (main) observer.observe(main, { childList: true, subtree: true })
+    return () => observer.disconnect()
   }, [pathname])
 
   return (
@@ -23,6 +35,7 @@ export function RootLayout() {
         Перейти к содержимому
       </a>
       <AppHeader />
+      <BackendStatusBanner />
       <main id="content" className="pb-bottom-nav">
         <Outlet />
       </main>
