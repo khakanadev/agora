@@ -11,25 +11,30 @@ export function fetchDraft(id: string, signal?: AbortSignal) {
   return request(`/api/v1/drafts/${encodeURIComponent(id)}`, draftSchema, { signal })
 }
 
-export function createDraft({ type, prompt, requisites, exampleText }: DraftRequest, onProgress?: DraftProgressHandler) {
+export function createDraft({ type, fields, exampleText }: DraftRequest, onProgress?: DraftProgressHandler) {
   const optional = (value: string) => value.trim() || undefined
 
   return runDraft({
     action: 'generate',
     payload: {
-      example_text: exampleText,
       document_type: type,
-      prompt: prompt.trim(),
-      signer_position: optional(requisites.signerPosition),
-      signer_name: optional(requisites.signerName),
-      executor_name: optional(requisites.executorName),
-      executor_phone: optional(requisites.executorPhone),
+      title: optional(fields.title),
+      document_date: optional(fields.date),
+      preamble: fields.preamble.trim(),
+      body: fields.body.trim(),
+      conclusion: fields.conclusion.trim(),
+      example_text: exampleText,
+      signer_position: optional(fields.signerPosition),
+      signer_name: optional(fields.signerName),
+      executor_name: optional(fields.executorName),
+      executor_phone: optional(fields.executorPhone),
+      executor_department: optional(fields.executorDepartment),
     },
   }, onProgress)
 }
 
 export function fetchRecentDrafts(signal?: AbortSignal) {
-  return request('/api/v1/drafts?limit=5', draftListSchema, { signal })
+  return request('/api/v1/drafts?limit=10', draftListSchema, { signal })
 }
 
 export function reviseDraft(id: string, instruction: string, onProgress?: DraftProgressHandler) {
@@ -44,12 +49,6 @@ export function uploadExample(file: File) {
   const body = new FormData()
   body.append('file', file)
   return request('/api/v1/drafts/example', z.object({ filename: z.string(), text: z.string().max(30_000), chars: z.number().int() }), { method: 'POST', body })
-}
-
-export function improvePrompt(type: DraftRequest['type'], prompt: string) {
-  return request('/api/v1/drafts/improve-prompt', z.object({ prompt: z.string().min(10).max(20_000) }), {
-    method: 'POST', body: { document_type: type, prompt },
-  })
 }
 
 export function errorMessage(error: unknown, fallback: string) {

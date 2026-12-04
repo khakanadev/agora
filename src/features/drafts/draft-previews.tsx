@@ -1,12 +1,11 @@
 import { Skeleton } from '@astryxdesign/core/Skeleton'
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
-import { env } from '@/shared/config/env'
+import { DraftDownloadMenu } from './draft-download-menu'
 import { PanelMessage } from './panel-message'
 import type { Draft, DraftProfile } from './schema'
 
 export type PreviewState =
-  | { kind: 'empty'; onStart: () => void }
   | { kind: 'loading'; label: string }
   | { kind: 'error'; title: string; message: string; action: { label: string; onClick: () => void } }
   | { kind: 'ready'; draft: Draft; profile: DraftProfile | undefined; pendingLabel: string | null }
@@ -40,14 +39,8 @@ export function DraftPreviews({ state }: { state: PreviewState }) {
             <Sheet>
               {state.kind === 'loading' ? (
                 <SheetSkeleton seed={0} />
-              ) : state.kind === 'error' ? (
-                <PanelMessage title={state.title} description={state.message} action={state.action} />
               ) : (
-                <PanelMessage
-                  title="Здесь появится проект"
-                  description="Выберите тип документа, опишите задачу и нажмите «Сгенерировать»."
-                  action={{ label: 'Описать задачу', onClick: state.onStart }}
-                />
+                <PanelMessage title={state.title} description={state.message} action={state.action} />
               )}
             </Sheet>
             <Sheet isDesktopOnly>{state.kind === 'loading' && <SheetSkeleton seed={1} />}</Sheet>
@@ -63,16 +56,7 @@ export function DraftPreviews({ state }: { state: PreviewState }) {
         <p aria-live="polite" className="text-ui text-brand-muted">
           {pendingLabel ?? (draft && `Версия ${draft.version} · ${statusLabels[draft.status] ?? draft.status}`)}
         </p>
-        {draft?.pdfUrl && (
-          <a
-            href={new URL(`${draft.pdfUrl}${draft.pdfUrl.includes('?') ? '&' : '?'}version=${draft.version}`, env.VITE_API_URL ?? window.location.origin).toString()}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center text-ui font-semibold text-brand-accent underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring lg:ml-auto lg:min-h-0"
-          >
-            Открыть PDF
-          </a>
-        )}
+        {state.kind === 'ready' && <DraftDownloadMenu draft={state.draft} profile={state.profile} />}
       </div>
     </section>
   )

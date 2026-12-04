@@ -87,9 +87,16 @@ const reviewFlagSchema = z.object({
 })
 
 const registryActSchema = z.object({
+  act_type: text,
+  date: text,
+  number: text,
   title: z.string(),
+  issuer: text,
   source_url: text,
+  match_type: text,
 })
+
+export type RegistryAct = z.infer<typeof registryActSchema>
 
 const legalContextSchema = z.object({
   notes: z.array(z.string()).default([]),
@@ -97,6 +104,7 @@ const legalContextSchema = z.object({
     reference: z.object({ raw: text, title: text, act_type: text, number: text, date: text }),
     status: z.enum(['found', 'similar', 'not_found']).catch('not_found'),
     matched_act: registryActSchema.nullish(),
+    similar_acts: z.array(registryActSchema).default([]),
     note: text,
   })).default([]),
 })
@@ -164,25 +172,48 @@ export const draftSchema = z
 
 export type Draft = z.infer<typeof draftSchema>
 
+export function draftContentKey(draft: Draft) {
+  return JSON.stringify([
+    draft.title,
+    draft.preamble,
+    draft.legalBases,
+    draft.legalContext,
+    draft.clauses,
+    draft.attachments,
+    draft.signature,
+    draft.executor,
+    draft.note,
+    draft.missingFields,
+    draft.reviewFlags,
+  ])
+}
+
 export const draftListSchema = z.object({
   items: z.array(draftSchema),
   total: z.number().int(),
 })
 export type MissingField = Draft['missingFields'][number]
 
-export type DraftRequest = {
-  type: DraftType
-  prompt: string
-  exampleText?: string
-  requisites: Requisites
-}
-
 export type Requisites = {
   signerPosition: string
   signerName: string
   executorName: string
   executorPhone: string
+  executorDepartment: string
 }
 
-export const promptLimits = { min: 10, max: 20_000 }
+export type DraftFields = Requisites & {
+  title: string
+  date: string
+  preamble: string
+  body: string
+  conclusion: string
+}
+
+export type DraftRequest = {
+  type: DraftType
+  fields: DraftFields
+  exampleText?: string
+}
+
 export const instructionLimits = { min: 3, max: 10_000 }
