@@ -19,9 +19,10 @@
 
 ## Тема
 
-- Тема `agora` создана theme editor на базе neutral: акцент `#2b52f3` (Figma), шрифт Inter Variable (кириллица есть, у Figtree её нет), фон белый, только светлый режим.
-- Менять тему только через editor: `npx astryx experimental theme editor set agora <что> <значение>` или `editor how "<что нужно>"`, затем `editor show agora --png` и посмотреть картинки. Руками `src/themes/**` и `src/astryx-themes.ts` не трогаем.
-- Подключение в `src/app/providers.tsx`: `<Theme theme={themes[defaultThemeSlug]} mode={themeModes[defaultThemeSlug] ?? 'system'}>` → `LayerProvider` → `QueryClientProvider`.
+- Тема Astryx — один файл `src/app/theme.ts`: `defineTheme({ name: 'agora', extends: neutralTheme, … })`. Наследуем стандартную neutral и переопределяем только своё: шрифт Inter Variable (кириллица есть, у Figtree её нет), акцент `#2b52f3` и производные (`--color-accent-muted`, `--color-text-accent`, `--color-icon-accent`, `--focus-outline-color`), белый `--color-background-body`, `--color-background-muted`. Цвета берутся из `brand.palette`.
+- Theme editor и сгенерированные `themes/`, `src/themes/`, `src/astryx-themes.ts` больше не используем — удалены. Новый токен темы добавляем строкой в `tokens` в `theme.ts`, имена токенов — `npx astryx docs tokens`.
+- Шрифт подключается в `main.tsx`: `import '@fontsource-variable/inter'`. Греческий и вьетнамский поднаборы исключены из precache (`globIgnores` в `vite.config.ts`).
+- Подключение в `src/app/providers.tsx`: `<Theme theme={theme} mode="light">` → `LayerProvider` → `QueryClientProvider`.
 - На `<html>` в `index.html` заранее стоят `data-theme="light" data-astryx-theme="agora"`, чтобы не было вспышки; корневой Theme потом поддерживает их сам, поэтому токены доходят и до порталов.
 
 ## CSS-слои (src/index.css)
@@ -30,7 +31,7 @@
 @layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
 ```
 
-- `index.css` импортируется первым в `main.tsx`, до всего, что тянет CSS Astryx (в том числе `astryx-themes`).
+- `index.css` импортируется первым в `main.tsx`, до всего, что тянет CSS Astryx.
 - Tailwind: `theme.css` → layer(theme), `preflight.css` → layer(base), `utilities.css` → layer(utilities). Не заменять на `@import "tailwindcss"`.
 - Мост `tailwind-theme.css` от Astryx не подключён: shadcn сам задаёт имена `bg-primary`, `rounded-lg` и т. п.
 - Любой новый глобальный CSS кладём в явный слой. Сброс без слоя ломает Astryx молча.

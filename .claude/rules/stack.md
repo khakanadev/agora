@@ -6,7 +6,7 @@
 - Vite 8, `@vitejs/plugin-react`, Tailwind v4 через `@tailwindcss/vite`
 - React Router 8 (data router: `createBrowserRouter` + `RouterProvider` из `react-router`)
 - TanStack Query 5, Zod 4
-- Astryx 0.7.17 (`@astryxdesign/core`, тема `agora`), shadcn/ui ветка Base UI (`@base-ui/react`)
+- Astryx 0.7.17 (`@astryxdesign/core`, тема в `src/app/theme.ts`), shadcn/ui ветка Base UI (`@base-ui/react`)
 - vite-plugin-pwa 2, стратегия `injectManifest`, свой `src/sw.ts` на workbox
 - Линтер oxlint
 
@@ -32,13 +32,13 @@ src/
     pwa/          регистрация и обновление SW
   components/ui/  shadcn-компоненты (только то, чего нет в Astryx)
   config/brand.ts палитра и акцент из макета
-  themes/agora/   сгенерированная копия темы (не править руками)
-  astryx-themes.ts сгенерирован CLI (не править руками)
-  sw.ts           service worker
-themes/agora/     исходник темы для theme editor
+  app/theme.ts    тема Astryx (neutral + наши токены)
+  sw.ts           service worker (проверяется в tsconfig.app.json)
 ```
 
-Импорты внутри src — через алиас `@/`. Исключение: `src/app/providers.tsx` импортирует `../astryx-themes` относительным путём, иначе `astryx doctor` не видит подключение темы.
+Импорты внутри src — через алиас `@/`.
+
+TS-конфиги: `tsconfig.json` (корень со ссылками и алиасом для shadcn CLI), `tsconfig.app.json` (весь `src`, включая service worker), `tsconfig.node.json` (`vite.config.ts` под Node).
 
 ## Данные
 
