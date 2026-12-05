@@ -6,6 +6,7 @@ import { draftFileUrl } from './draft-download'
 import { DraftDownloadMenu } from './draft-download-menu'
 import { PanelMessage } from './panel-message'
 import { pdfPagesQuery } from './pdf-pages'
+import { PressReleaseSheet } from './press-release-sheet'
 import type { Draft, DraftProfile } from './schema'
 
 export type PreviewState =
@@ -53,8 +54,8 @@ export function DraftPreviews({ state }: { state: PreviewState }) {
             <Sheet title="Основания и приложения" isStretched={Boolean(pages)}>
               <BasesSheet draft={state.draft} />
             </Sheet>
-            <Sheet title="Пояснительная записка" isStretched={Boolean(pages)}>
-              <NoteSheet draft={state.draft} />
+            <Sheet title="Пресс-релиз" isStretched={Boolean(pages)}>
+              <PressReleaseSheet draft={state.draft} isDraftBusy={pendingLabel !== null} />
             </Sheet>
           </>
         ) : (
@@ -202,38 +203,6 @@ function BasesSheet({ draft }: { draft: Draft }) {
           <p className="text-ui-sm whitespace-pre-line">{attachment.text ?? <Missing>содержание</Missing>}</p>
         </div>
       ))}
-    </div>
-  )
-}
-
-function NoteSheet({ draft }: { draft: Draft }) {
-  const executor = [draft.executor.name, draft.executor.phone, draft.executor.department].filter(Boolean).join(', ')
-
-  return (
-    <div className="flex flex-col gap-2 text-ui-sm text-brand-ink">
-      <p className="text-ui-sm text-center font-semibold">{draft.note.title ?? 'Пояснительная записка'}</p>
-      {draft.note.checks.length > 0 ? (
-        <ul className="flex list-disc flex-col gap-1 pl-3.5">
-          {draft.note.checks.map((check, index) => (
-            <li key={index}>{check.text}</li>
-          ))}
-        </ul>
-      ) : (
-        <p className="text-ui-sm text-brand-muted">Пункты записки сервер пока не заполнил.</p>
-      )}
-      <p className="text-ui-sm">
-        <span className="text-brand-muted">Исполнитель: </span>
-        {executor || <Missing />}
-      </p>
-      {draft.reviewFlags.length > 0 && (
-        <ul className="mt-1 flex flex-col gap-1.5">
-          {draft.reviewFlags.map((flag) => (
-            <li key={flag.code} className="rounded-[4px] border border-brand-medium-border bg-brand-medium-bg px-2 py-1 text-brand-medium-text">
-              {flag.message}
-            </li>
-          ))}
-        </ul>
-      )}
     </div>
   )
 }
