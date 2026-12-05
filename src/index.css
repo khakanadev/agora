@@ -165,6 +165,14 @@
   padding-bottom: var(--bottom-nav-height);
 }
 
+@utility scrollbar-none {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @layer base {
   @media print {
     body:has([data-print-report]) :is(header, nav) {

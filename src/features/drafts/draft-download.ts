@@ -8,8 +8,11 @@ function fileName(draft: Draft, format: DraftFormat) {
   return `${title} (версия ${draft.version}).${format}`
 }
 
-export function downloadDraft(draft: Draft, format: DraftFormat) {
+export function draftFileUrl(draft: Draft, format: DraftFormat) {
   const base = (format === 'pdf' ? draft.pdfUrl : draft.docxUrl) ?? `/api/v1/drafts/${encodeURIComponent(draft.id)}/${format}`
-  const path = `${base}${base.includes('?') ? '&' : '?'}version=${draft.version}`
-  downloadFromApi(path, fileName(draft, format))
+  return `${base}${base.includes('?') ? '&' : '?'}version=${draft.version}`
+}
+
+export function downloadDraft(draft: Draft, format: DraftFormat) {
+  downloadFromApi(draftFileUrl(draft, format), fileName(draft, format))
 }

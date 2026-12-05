@@ -1,8 +1,11 @@
 import { Skeleton } from '@astryxdesign/core/Skeleton'
+import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
+import { draftFileUrl } from './draft-download'
 import { DraftDownloadMenu } from './draft-download-menu'
 import { PanelMessage } from './panel-message'
+import { pdfPagesQuery } from './pdf-pages'
 import type { Draft, DraftProfile } from './schema'
 
 export type PreviewState =
@@ -18,19 +21,39 @@ const statusLabels: Record<string, string> = {
 export function DraftPreviews({ state }: { state: PreviewState }) {
   const draft = state.kind === 'ready' ? state.draft : null
   const pendingLabel = state.kind === 'loading' ? state.label : state.kind === 'ready' ? state.pendingLabel : null
+  const pdf = useQuery({ ...pdfPagesQuery(draft ? draftFileUrl(draft, 'pdf') : ''), enabled: draft !== null })
+  const pages = draft ? pdf.data : undefined
 
   return (
     <section aria-labelledby="draft-preview-caption" aria-busy={pendingLabel !== null} className="flex flex-col gap-0.5">
       <div className={cn('grid gap-5 transition-opacity lg:grid-cols-3', state.kind === 'ready' && pendingLabel && 'opacity-50')}>
         {state.kind === 'ready' ? (
           <>
-            <Sheet title="Проект акта">
-              <ActSheet draft={state.draft} profile={state.profile} />
-            </Sheet>
-            <Sheet title="Основания и приложения">
+            {pages ? (
+              <article aria-label="Проект акта" className="overflow-hidden rounded-[10px] border border-brand-panel-border bg-white">
+                {pages.map((page, index) => (
+                  <img
+                    key={index}
+                    src={page.src}
+                    width={page.width}
+                    height={page.height}
+                    alt=""
+                    className={cn('block h-auto w-full', index > 0 && 'border-t border-brand-panel-border')}
+                  />
+                ))}
+                <div className="sr-only">
+                  <ActSheet draft={state.draft} profile={state.profile} />
+                </div>
+              </article>
+            ) : (
+              <Sheet title="Проект акта">
+                {pdf.isError ? <ActSheet draft={state.draft} profile={state.profile} /> : <SheetSkeleton seed={0} />}
+              </Sheet>
+            )}
+            <Sheet title="Основания и приложения" isStretched={Boolean(pages)}>
               <BasesSheet draft={state.draft} />
             </Sheet>
-            <Sheet title="Пояснительная записка">
+            <Sheet title="Пояснительная записка" isStretched={Boolean(pages)}>
               <NoteSheet draft={state.draft} />
             </Sheet>
           </>
@@ -62,12 +85,15 @@ export function DraftPreviews({ state }: { state: PreviewState }) {
   )
 }
 
-function Sheet({ title, isDesktopOnly = false, children }: { title?: string; isDesktopOnly?: boolean; children?: ReactNode }) {
+type SheetProps = { title?: string; isDesktopOnly?: boolean; isStretched?: boolean; children?: ReactNode }
+
+function Sheet({ title, isDesktopOnly = false, isStretched = false, children }: SheetProps) {
   return (
     <article
       aria-label={title}
       className={cn(
-        'flex flex-col gap-2.5 rounded-[10px] border border-brand-panel-border bg-white px-3.5 py-3 lg:h-[416px] lg:overflow-y-auto lg:overscroll-contain',
+        'flex flex-col gap-2.5 rounded-[10px] border border-brand-panel-border bg-white px-3.5 py-3 scrollbar-none lg:overflow-y-auto lg:overscroll-contain',
+        isStretched ? 'lg:h-0 lg:min-h-full' : 'lg:h-[416px]',
         isDesktopOnly && 'hidden lg:flex',
       )}
     >

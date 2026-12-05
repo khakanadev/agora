@@ -82,7 +82,7 @@ export default defineConfig(({ mode }) => {
         },
         injectManifest: {
           globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
-          globIgnores: ['**/inter-{greek,greek-ext,vietnamese}-*.woff2', 'screenshots/**'],
+          globIgnores: ['**/inter-{greek,greek-ext,vietnamese}-*.woff2', 'screenshots/**', 'assets/pdf-*.js'],
         },
         devOptions: {
           enabled: false,
