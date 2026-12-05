@@ -4,6 +4,11 @@
 
 Нужны Docker и Node.js 22.12+.
 
+```bash
+git clone https://github.com/khakanadev/agora.git
+cd agora
+```
+
 ## Бэкенд
 
 ```bash
