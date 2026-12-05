@@ -96,6 +96,6 @@ export default defineConfig(({ mode }) => {
       },
     },
     server: { proxy: apiProxy },
-    preview: { proxy: apiProxy },
+    preview: { proxy: apiProxy, allowedHosts: ['.trycloudflare.com'] },
   }
 })
