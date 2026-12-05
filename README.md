@@ -19,7 +19,7 @@ cd backend
 docker compose --env-file env/postgres.env up -d --build
 ```
 
-API — http://127.0.0.1:8000, Swagger — http://127.0.0.1:8000/docs
+Swagger — http://127.0.0.1:8000/docs
 
 ## Фронтенд
 
