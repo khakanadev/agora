@@ -59,3 +59,42 @@ export function haptic(kind: 'success' | 'error' | 'tap') {
   if (kind === 'tap') app.HapticFeedback.impactOccurred('light')
   else app.HapticFeedback.notificationOccurred(kind)
 }
+
+export type MicrophoneAccess = 'granted' | 'denied' | 'unsupported'
+
+export function maxPlatform() {
+  return maxApp()?.platform ?? null
+}
+
+// MAX выдаёт микрофон мини-приложению только через свой PermissionsManager и пока только на Android и в веб-клиенте
+export async function requestMicrophone(reason: string): Promise<MicrophoneAccess> {
+  const app = maxApp()
+  if (!app) return 'granted'
+  const permissions = app.PermissionsManager
+  if (app.platform === 'ios' || app.platform === 'desktop' || !permissions) return 'unsupported'
+  try {
+    if (!permissions.isInited) await permissions.init()
+    await permissions.requestAccess(['mic'], reason)
+  } catch {
+    return 'denied'
+  }
+  if (!navigator.mediaDevices?.getUserMedia) return 'unsupported'
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+    stream.getTracks().forEach((track) => track.stop())
+    return 'granted'
+  } catch {
+    return 'denied'
+  }
+}
+
+export function openMaxSettings() {
+  maxApp()?.openMaxSettings?.()
+}
+
+export function openSystemSettings() {
+  maxApp()?.openSystemSettings?.()
+}
+
+export const canOpenMaxSettings = () => Boolean(maxApp()?.openMaxSettings)
+export const canOpenSystemSettings = () => Boolean(maxApp()?.openSystemSettings)

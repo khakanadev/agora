@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useToast } from '@astryxdesign/core/Toast'
 import { Mic } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { MicrophoneHelpSheet } from './microphone-help-sheet'
 import { isDictationSupported, useDictation } from './use-dictation'
 
 type DictationButtonProps = {
@@ -19,7 +20,7 @@ export function DictationButton(props: DictationButtonProps) {
 
 function Dictation({ value, onChange, label, isDisabled = false, className }: DictationButtonProps) {
   const showToast = useToast()
-  const { isListening, error, toggle } = useDictation({ value, onChange })
+  const { isListening, error, blocked, clearBlocked, toggle } = useDictation({ value, onChange })
 
   useEffect(() => {
     if (error) showToast({ uniqueID: 'dictation-error', type: 'error', body: error })
@@ -45,6 +46,7 @@ function Dictation({ value, onChange, label, isDisabled = false, className }: Di
       <span aria-live="polite" className="sr-only">
         {isListening ? 'Слушаю' : ''}
       </span>
+      <MicrophoneHelpSheet reason={blocked} onClose={clearBlocked} />
     </>
   )
 }

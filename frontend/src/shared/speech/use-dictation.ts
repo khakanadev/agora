@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { isMaxBuild, requestMicrophone } from '@/shared/platform/platform'
 
 type RecognitionResult = { isFinal: boolean; 0: { transcript: string } }
 
@@ -66,10 +67,15 @@ type DictationOptions = {
   onChange: (value: string) => void
 }
 
+export type MicrophoneBlock = 'denied' | 'unsupported'
+
+const accessErrors = new Set(['not-allowed', 'service-not-allowed'])
+
 export function useDictation({ value, onChange }: DictationOptions) {
   const [owner] = useState(() => Symbol('dictation'))
   const isListening = useSyncExternalStore(subscribe, () => activeOwner === owner, () => false)
   const [error, setError] = useState<string | null>(null)
+  const [blocked, setBlocked] = useState<MicrophoneBlock | null>(null)
   const session = useRef<{ recognition: Recognition; base: string } | null>(null)
   const latest = useRef({ value, onChange })
   useEffect(() => {
@@ -134,7 +140,9 @@ export function useDictation({ value, onChange }: DictationOptions) {
     }
     recognition.onerror = (event) => {
       if (event.error === 'no-speech' || event.error === 'aborted') return
-      setError(errorText[event.error] ?? 'Не удалось распознать речь.')
+      // В MAX доступ уже выдан через мост, значит распознавание речи заблокировано самим клиентом
+      if (isMaxBuild && accessErrors.has(event.error)) setBlocked('unsupported')
+      else setError(errorText[event.error] ?? 'Не удалось распознать речь.')
       stop()
     }
     recognition.onend = () => {
@@ -144,10 +152,18 @@ export function useDictation({ value, onChange }: DictationOptions) {
     recognition.start()
   }
 
-  const start = () => {
+  const start = async () => {
     if (!isDictationSupported) return
     setError(null)
+    setBlocked(null)
     setActive(owner)
+    const access = await requestMicrophone('Чтобы надиктовать текст голосом')
+    if (activeOwner !== owner) return
+    if (access !== 'granted') {
+      setActive(null)
+      setBlocked(access)
+      return
+    }
     typing.current = { target: latest.current.value, shown: latest.current.value, frame: 0 }
     listen(latest.current.value)
   }
@@ -171,5 +187,11 @@ export function useDictation({ value, onChange }: DictationOptions) {
     [owner],
   )
 
-  return { isListening, error, toggle: () => (isListening ? stop() : start()) }
+  return {
+    isListening,
+    error,
+    blocked,
+    clearBlocked: () => setBlocked(null),
+    toggle: () => (isListening ? stop() : void start()),
+  }
 }

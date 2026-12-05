@@ -14,6 +14,13 @@ export type MaxWebApp = {
     impactOccurred: (style: HapticImpact) => void
     notificationOccurred: (type: HapticNotice) => void
   }
+  PermissionsManager?: {
+    isInited: boolean
+    init: () => Promise<unknown>
+    requestAccess: (permissions: string[], reason: string) => Promise<unknown>
+  }
+  openMaxSettings?: () => void
+  openSystemSettings?: () => void
   openLink: (url: string) => void
   downloadFile: (url: string, fileName: string) => Promise<{ status: 'downloading' | 'cancelled' }>
 }
