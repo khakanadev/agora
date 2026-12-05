@@ -1,0 +1,182 @@
+@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is([data-theme="dark"] *));
+
+@theme inline {
+  --font-sans: var(--font-family-body);
+  --font-heading: var(--font-family-heading);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand-accent: var(--brand-accent);
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-primary-hover: var(--brand-primary-hover);
+  --color-brand-page-bg: var(--brand-page-bg);
+  --color-brand-control: var(--brand-control);
+  --color-brand-muted: var(--brand-muted);
+  --color-brand-alert: var(--brand-alert);
+  --color-brand-success: var(--brand-success);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-overlay: var(--brand-overlay);
+  --color-brand-track: var(--brand-track);
+  --color-brand-divider: var(--brand-divider);
+  --color-brand-file-stroke: var(--brand-file-stroke);
+  --color-brand-nav-idle: var(--brand-nav-idle);
+  --color-brand-row-bg: var(--brand-row-bg);
+  --color-brand-row-selected-bg: var(--brand-row-selected-bg);
+  --color-brand-row-border: var(--brand-row-border);
+  --color-brand-panel-bg: var(--brand-panel-bg);
+  --color-brand-panel-border: var(--brand-panel-border);
+  --color-brand-input-border: var(--brand-input-border);
+  --color-brand-high-border: var(--brand-high-border);
+  --color-brand-high-bg: var(--brand-high-bg);
+  --color-brand-medium-border: var(--brand-medium-border);
+  --color-brand-medium-bg: var(--brand-medium-bg);
+  --color-brand-low-border: var(--brand-low-border);
+  --color-brand-low-bg: var(--brand-low-bg);
+  --color-brand-high-text: var(--brand-high-text);
+  --color-brand-medium-text: var(--brand-medium-text);
+  --color-brand-low-text: var(--brand-low-text);
+  --color-brand-type-border: var(--brand-type-border);
+  --color-brand-type-bg: var(--brand-type-bg);
+  --color-brand-tool-bg: var(--brand-tool-bg);
+  --color-brand-hint-bg: var(--brand-hint-bg);
+  --color-brand-spark: var(--brand-spark);
+  --color-brand-cancel-bg: var(--brand-cancel-bg);
+  --color-brand-done-text: var(--brand-done-text);
+  --color-brand-pending-text: var(--brand-pending-text);
+  --color-brand-progress: var(--brand-progress);
+  --color-brand-progress-track: var(--brand-progress-track);
+  --color-brand-button-soft: var(--brand-button-soft);
+  --shadow-pill: 0 6px 16px -6px rgb(67 104 243 / 0.7);
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-voice-a: voice-bar 0.9s ease-in-out infinite;
+  --animate-voice-b: voice-bar 0.9s ease-in-out -0.3s infinite;
+  --animate-voice-c: voice-bar 0.9s ease-in-out -0.6s infinite;
+
+  @keyframes voice-bar {
+    0%,
+    100% {
+      transform: scaleY(0.35);
+    }
+    50% {
+      transform: scaleY(1);
+    }
+  }
+  --text-ui: 12px;
+  --text-ui--line-height: 20px;
+  --text-ui-md: 12.5px;
+  --text-ui-md--line-height: 20px;
+  --text-ui-md--letter-spacing: -0.02em;
+  --text-ui-sm: 10px;
+  --text-ui-sm--line-height: 12px;
+  --text-logo: 25px;
+  --text-logo--line-height: 32px;
+  --radius-sm: var(--radius-inner);
+  --radius-md: var(--radius-element);
+  --radius-lg: var(--radius-element);
+  --radius-xl: var(--radius-container);
+  --radius-2xl: var(--radius-container);
+  --radius-3xl: var(--radius-page);
+  --radius-4xl: var(--radius-page);
+}
+
+@layer base {
+  [data-astryx-theme] {
+    --background: var(--color-background-body);
+    --foreground: var(--color-text-primary);
+    --card: var(--color-background-card);
+    --card-foreground: var(--color-text-primary);
+    --popover: var(--color-background-popover);
+    --popover-foreground: var(--color-text-primary);
+    --primary: var(--color-accent);
+    --primary-foreground: var(--color-on-accent);
+    --secondary: var(--color-background-muted);
+    --secondary-foreground: var(--color-text-primary);
+    --muted: var(--color-background-muted);
+    --muted-foreground: var(--color-text-secondary);
+    --accent: var(--color-accent-muted);
+    --accent-foreground: var(--color-text-accent);
+    --destructive: var(--color-error);
+    --border: var(--color-border);
+    --input: var(--color-border-emphasized);
+    --ring: var(--focus-outline-color, var(--color-accent));
+
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --bottom-nav-height: 0px;
+
+    @media (width < 64rem) {
+      --bottom-nav-height: calc(3.5rem + var(--safe-bottom));
+    }
+  }
+
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-height: 100dvh;
+    overscroll-behavior-y: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="drawer-popup"],
+    [data-slot="drawer-overlay"],
+    [data-slot="drawer-content"] {
+      transition-duration: 1ms !important;
+    }
+  }
+}
+
+@utility pb-bottom-nav {
+  padding-bottom: var(--bottom-nav-height);
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer base {
+  @media print {
+    body:has([data-print-report]) :is(header, nav) {
+      display: none;
+    }
+  }
+}

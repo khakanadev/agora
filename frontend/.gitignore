@@ -1,0 +1,52 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-max/
+dist-ssr/
+dev-dist/
+*.tsbuildinfo
+.vite/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Test and coverage
+coverage/
+playwright-report/
+test-results/
+
+# Source audio and media notes
+*.ogg
+*.oga
+*.m4a
+*.mp3
+*.wav
+
+# Claude Code local state
+.claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
