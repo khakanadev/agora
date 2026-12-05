@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DocFlow Agent — проверка PDF</title>
+  <link rel="stylesheet" href="/static/styles.css?v=2">
+  <link rel="stylesheet" href="/static/review.css?v=2">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>DocFlow Agent</h1>
+      <p>Проверка PDF-акта: структура, язык, противоречия и ссылки</p>
+    </div>
+    <div class="top-actions">
+      <a class="btn" href="/">Документы</a>
+      <label class="token">
+        <span>API-токен</span>
+        <input id="token" type="password" autocomplete="off" spellcheck="false">
+      </label>
+    </div>
+  </header>
+
+  <main>
+    <section class="upload-card">
+      <h2>Загрузить PDF</h2>
+      <p class="muted">
+        Поддерживаются четыре типа актов. Скан распознаётся через OCR,
+        качество распознавания показывается в отчёте.
+      </p>
+      <form id="upload-form">
+        <input id="file" type="file" accept="application/pdf,.pdf" required>
+        <button id="submit" class="btn btn-accent" type="submit">Проверить</button>
+        <button id="download" class="btn" type="button" hidden>Скачать JSON</button>
+      </form>
+      <div id="status" class="status" role="status"></div>
+      <div id="progress-wrap" class="progress-wrap" hidden>
+        <div class="progress"><div id="progress-bar"></div></div>
+        <div id="progress-label" class="muted"></div>
+      </div>
+    </section>
+
+    <section class="panel history-panel">
+      <div class="panel-head">
+        <div>
+          <h2>История проверок</h2>
+          <p id="history-count" class="muted">Загрузка...</p>
+        </div>
+        <button id="history-refresh" class="btn btn-small" type="button">Обновить</button>
+      </div>
+      <div id="history-filters" class="history-filters"></div>
+      <div id="history" class="history-list">
+        <div class="empty">Сохранённых проверок пока нет</div>
+      </div>
+      <div class="history-footer">
+        <button id="history-more" class="btn btn-small" type="button" hidden>
+          Показать ещё
+        </button>
+      </div>
+    </section>
+
+    <section id="summary" class="summary-grid" hidden></section>
+
+    <section id="document-summary-panel" class="panel document-summary-panel" hidden>
+      <div class="panel-head">
+        <h2>Сводка по документу</h2>
+        <span id="document-summary-method" class="badge"></span>
+      </div>
+      <p id="document-summary-short" class="document-summary-short"></p>
+      <div id="document-summary-sections" class="document-summary-sections"></div>
+    </section>
+
+    <section id="approval-panel" class="panel approval-panel" hidden>
+      <div class="panel-head">
+        <h2>Решение по проверке</h2>
+        <span id="approval-badge" class="badge"></span>
+      </div>
+      <p id="approval-meta" class="muted"></p>
+      <textarea id="approval-comment" rows="3"
+        placeholder="Комментарий к решению (необязательно)"></textarea>
+      <div class="approval-actions">
+        <button id="approve-btn" class="btn btn-accent" type="button">Подтвердить</button>
+        <button id="reject-btn" class="btn" type="button">Отклонить</button>
+      </div>
+    </section>
+
+    <section id="references-panel" class="panel" hidden>
+      <h2>Ссылки на документы</h2>
+      <div id="references" class="references"></div>
+    </section>
+
+    <section id="findings-panel" class="panel" hidden>
+      <div class="panel-head">
+        <h2>Находки</h2>
+        <div id="filters" class="filters"></div>
+      </div>
+      <div id="findings" class="findings"></div>
+    </section>
+
+    <section id="recommendations-panel" class="panel" hidden>
+      <h2>Рекомендации</h2>
+      <ol id="recommendations" class="recommendations"></ol>
+    </section>
+
+    <section id="coverage-panel" class="panel" hidden>
+      <h2>Что проверено</h2>
+      <div id="coverage" class="coverage"></div>
+    </section>
+  </main>
+
+  <script src="/static/review.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DocFlow Agent — генератор проектов актов</title>
+  <link rel="stylesheet" href="/static/drafts.css?v=2">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Генератор проектов актов</h1>
+      <p>4 профиля · DeepSeek · JSON · PDF · Word</p>
+    </div>
+    <div class="top-actions">
+      <a class="back" href="/">← Документы</a>
+      <span id="ws-status" class="ws-status">WS: выкл</span>
+      <label class="token">
+        <span>API-токен</span>
+        <input id="token" type="password" autocomplete="off" spellcheck="false">
+      </label>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel">
+      <h2>1. Параметры проекта</h2>
+      <form id="create-form">
+        <div class="field">
+          <label for="document-type">Тип акта</label>
+          <select id="document-type" required></select>
+          <small id="profile-hint" class="hint"></small>
+        </div>
+
+        <div class="field">
+          <label for="draft-subtype">Подтип шаблона (необязательно)</label>
+          <select id="draft-subtype">
+            <option value="">Не использовать подтип</option>
+          </select>
+          <small id="subtype-hint" class="hint">
+            Подтип задаёт структуру и типовые пункты, а ИИ заполняет его по вашему тексту.
+          </small>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="draft-year">Год проекта</label>
+            <input id="draft-year" type="number" min="2020" max="2100" step="1">
+          </div>
+          <div class="field">
+            <label for="deadline">Срок сдачи / исполнения</label>
+            <input id="deadline" type="text" placeholder="например, до 20.12.2026">
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="document-date">Дата акта</label>
+            <input id="document-date" type="text" placeholder="04.12.2026">
+          </div>
+          <div class="field">
+            <label for="registration-number">Регистрационный номер</label>
+            <input id="registration-number" type="text" placeholder="123-п">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="place">Место издания</label>
+          <input id="place" type="text" placeholder="Калининград">
+        </div>
+
+        <div class="field">
+          <label for="preamble">Преамбула <span class="req">*</span></label>
+          <textarea id="preamble" rows="3" required
+            placeholder="В целях обеспечения безопасности граждан и в соответствии с ..."></textarea>
+          <small class="hint">
+            Можно написать общую формулировку — ИИ-контур проверит и дополнит её
+            конкретными законами.
+          </small>
+        </div>
+
+        <div class="field">
+          <label for="body">Суть документа (пункты) <span class="req">*</span></label>
+          <textarea id="body" rows="7" required
+            placeholder="1. Установить, что ...&#10;2. Установить, что владельцы обязаны ...&#10;2.1. ..."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="conclusion">Заключение <span class="req">*</span></label>
+          <textarea id="conclusion" rows="4" required
+            placeholder="Вступает в силу со дня официального опубликования; контроль возложить на ...; продлить действие до ..."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="example-file">Пример документа для стиля и структуры</label>
+          <input id="example-file" type="file" accept=".pdf,.docx,.txt,.md">
+          <div class="example-row">
+            <small id="example-hint" class="hint">
+              PDF, DOCX, TXT или MD. Факты из примера не переносятся в проект.
+            </small>
+            <button id="example-clear" class="btn btn-small" type="button" hidden>
+              Убрать пример
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="basis-file">Документ-основание</label>
+          <input id="basis-file" type="file" accept=".pdf,.docx,.txt,.md">
+          <small id="basis-hint" class="hint">
+            PDF, DOCX, TXT или MD. Документ сохранится в общей библиотеке
+            и будет использован как правовое основание со ссылкой в проекте.
+          </small>
+          <select id="basis-documents" multiple size="4"
+            aria-label="Документы-основания из библиотеки"></select>
+          <small class="hint">
+            Можно выбрать один или несколько документов. Ссылки появятся
+            в преамбуле, пунктах и legal_bases.
+          </small>
+        </div>
+
+        <div class="field">
+          <label for="title">Заголовок, если уже известен</label>
+          <input id="title" type="text" maxlength="1000" placeholder="О внесении изменений в порядок...">
+        </div>
+
+        <h3>Исполнитель и подписант</h3>
+        <div class="row">
+          <div class="field">
+            <label for="executor-name">ФИО исполнителя</label>
+            <input id="executor-name" type="text" placeholder="Иванов Иван Иванович">
+          </div>
+          <div class="field">
+            <label for="executor-phone">Телефон исполнителя</label>
+            <input id="executor-phone" type="text" placeholder="+7 (4012) 00-00-00">
+          </div>
+        </div>
+        <div class="field">
+          <label for="executor-department">Подразделение исполнителя</label>
+          <input id="executor-department" type="text" placeholder="Министерство финансов">
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="signer-position">Должность подписанта</label>
+            <input id="signer-position" type="text" placeholder="Губернатор Калининградской области">
+          </div>
+          <div class="field">
+            <label for="signer-name">ФИО подписанта</label>
+            <input id="signer-name" type="text" placeholder="И.И. Иванов">
+          </div>
+        </div>
+
+        <button id="create-btn" class="btn btn-accent" type="submit">Сгенерировать проект</button>
+      </form>
+    </section>
+
+    <section class="panel result">
+      <h2>2. Результат</h2>
+      <div id="status" class="status" role="status"></div>
+      <div id="gen-progress" class="gen-progress hidden">
+        <div class="gen-bar"><div id="gen-bar-fill" class="gen-bar-fill"></div></div>
+        <div id="gen-label" class="gen-label"></div>
+      </div>
+      <div id="empty" class="empty">Заполни форму и нажми «Сгенерировать проект».</div>
+
+      <div id="draft" class="draft hidden">
+        <div class="draft-head">
+          <div>
+            <div class="badges">
+              <span id="badge-status" class="badge"></span>
+              <span id="badge-version" class="badge type"></span>
+              <span id="badge-type" class="badge type"></span>
+            </div>
+            <h3 id="draft-title"></h3>
+          </div>
+          <div class="actions">
+            <button id="pdf-btn" class="btn" type="button">Скачать PDF</button>
+            <button id="docx-btn" class="btn" type="button">Скачать Word</button>
+            <button id="json-btn" class="btn" type="button">Скачать JSON</button>
+          </div>
+        </div>
+
+        <div id="readiness" class="readiness hidden"></div>
+
+        <details id="missing-block" class="block" open>
+          <summary>Недостающие поля <span id="missing-count" class="count"></span></summary>
+          <div id="missing-list" class="missing-list"></div>
+          <button id="answers-btn" class="btn" type="button">Отправить ответы</button>
+        </details>
+
+        <details id="flags-block" class="block">
+          <summary>Замечания <span id="flags-count" class="count"></span></summary>
+          <div id="flags-list" class="flags-list"></div>
+        </details>
+
+        <details id="legal-block" class="block">
+          <summary>Проверка правовых оснований</summary>
+          <div id="legal-context" class="legal-context"></div>
+        </details>
+
+        <div class="block">
+          <h3>Пресс-релиз</h3>
+          <div class="press-controls">
+            <select id="press-tone">
+              <option value="official">Официальный</option>
+              <option value="social">Для соцсетей</option>
+            </select>
+            <button id="press-generate" class="btn" type="button">
+              Подготовить
+            </button>
+            <button id="press-copy" class="btn" type="button" disabled>
+              Копировать
+            </button>
+          </div>
+          <textarea id="press-instruction" rows="2"
+            placeholder="Пожелания к релизу, если нужны (необязательно)."></textarea>
+          <small id="press-hint" class="hint">
+            Релиз собирается только из фактов черновика. При доработке проекта
+            релиз помечается как устаревший.
+          </small>
+          <div id="press-list" class="press-list"></div>
+        </div>
+
+        <div class="block">
+          <h3>Доработка</h3>
+          <textarea id="instruction" rows="3"
+            placeholder="Например: добавь пункт о контроле и укажи срок исполнения."></textarea>
+          <button id="revise-btn" class="btn" type="button">Доработать</button>
+        </div>
+
+        <details class="block">
+          <summary>JSON проекта</summary>
+          <pre id="json-view"></pre>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/drafts.js?v=2"></script>
+</body>
+</html>

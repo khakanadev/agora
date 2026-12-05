@@ -1,0 +1,25 @@
+[project]
+name = "docflow-agent"
+version = "0.1.0"
+description = "ИИ-агент для внутреннего документооборота правительства региона"
+requires-python = ">=3.12"
+
+# Зависимости задаются в requirements.txt — единый источник для Docker и локального запуска.
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "ANN", "BLE"]
+ignore = ["ANN401", "UP047"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["ANN", "BLE"]
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
