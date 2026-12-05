@@ -97,6 +97,7 @@ API на `http://127.0.0.1:8000`. При старте бэк сам синхро
 | Эндпоинт | Где на фронте |
 |---|---|
 | `GET /checks`, `PATCH /checks/{id}/approval` | серверная история и «Подтвердить» |
+| `GET/POST /drafts/{id}/press-releases` | пресс-релиз в предпросмотре черновика: `{ tone: official \| social, instruction? }` → `payload` (`headline`, `lead`, `body[]`, `key_facts[]`, `quote`, `contacts`, `hashtags[]`, `missing_info[]`), `is_stale` |
 | `GET/POST /documents/{id}/notes`, `PATCH/DELETE /documents/{id}/notes/{note_id}` | заметки на странице документа: текст до 5000, статус `open` / `resolved`; `quote`/`page` только показываем |
 | `POST /documents/upload`, `GET /documents?source=user_upload` | «Правовое основание»: загрузка в общую библиотеку и выбор из неё; id уходят в генерацию как `basis_document_ids` (до 10). `POST /drafts/example` и `example_text` фронт больше не использует |
 | `WS /drafts/ws` | генерация, доработка и ответы на уточнения, реальные сообщения этапов |

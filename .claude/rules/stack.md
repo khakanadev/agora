@@ -8,6 +8,7 @@
 - TanStack Query 5, Zod 4
 - Astryx 0.7.17 (`@astryxdesign/core`, тема в `src/app/theme.ts`), shadcn/ui ветка Base UI (`@base-ui/react`)
 - vite-plugin-pwa 2, стратегия `injectManifest`, свой `src/sw.ts` на workbox
+- pdfjs-dist 6.5 — предпросмотр PDF черновика; чанк `assets/pdf-*.js` и воркер (`.mjs`) в precache не входят
 - Линтер oxlint
 
 Пакетный менеджер — npm. Зависимости ставим только через npm, lockfile коммитим вместе с package.json. Новую зависимость добавляем точечно и проверяем, что lockfile изменился.
