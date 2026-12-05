@@ -129,7 +129,7 @@ export function DraftForm(props: DraftFormProps) {
               ) : (
                 <Sparkles aria-hidden className="size-4 shrink-0 motion-safe:transition-transform motion-safe:group-hover:rotate-12" strokeWidth={2} />
               )}
-              {isPending ? progress : 'Сгенерировать проект'}
+              {isPending ? progress : 'Сгенерировать документ'}
             </button>
             {notice && (
               <p id={noticeId} role="alert" className="text-ui text-brand-high-text">

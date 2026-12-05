@@ -31,9 +31,9 @@ export function RevisionComposer({ toolbar, instruction, onInstructionChange, no
           type="button"
           disabled={isPending}
           onClick={onStartOver}
-          className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-[4px] px-1 text-ui font-semibold text-brand-accent transition-colors hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-ring lg:h-[30px]"
+          className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-[4px] px-1 text-ui font-semibold text-brand-accent transition-colors hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-ring lg:h-6"
         >
-          <Plus aria-hidden className="size-3.5" strokeWidth={2.25} />
+          <Plus aria-hidden className="size-4" strokeWidth={2} />
           Новый черновик
         </button>
       </div>

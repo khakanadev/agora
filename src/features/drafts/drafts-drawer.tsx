@@ -21,7 +21,7 @@ export function DraftsButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex h-11 items-center gap-1.5 self-end rounded-[4px] px-1 text-ui font-semibold text-brand-accent transition-colors hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-ring lg:h-6"
+      className="inline-flex h-11 items-center gap-1.5 rounded-[4px] px-1 text-ui font-semibold text-brand-accent transition-colors hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-ring lg:h-6"
     >
       <FolderOpen aria-hidden className="size-4" strokeWidth={2} />
       Мои черновики

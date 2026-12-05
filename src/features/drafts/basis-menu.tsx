@@ -1,9 +1,10 @@
 import { DropdownMenu } from '@astryxdesign/core/DropdownMenu'
 import { Icon } from '@astryxdesign/core/Icon'
 import { useQuery } from '@tanstack/react-query'
-import { Check, LoaderCircle, Upload } from 'lucide-react'
+import { Check, LoaderCircle, Paperclip, Upload } from 'lucide-react'
 import { useRef } from 'react'
 import type { DocumentPreview } from '@/features/documents/schema'
+import { cn } from '@/lib/utils'
 import { formatDate } from '@/shared/lib/format'
 import { basisLimit, basisTitle } from './basis'
 import { basisLibraryQuery } from './queries'
@@ -86,10 +87,14 @@ export function BasisMenu({ selected, onToggle, onUpload, isUploading, isDisable
             {...props}
             disabled={isDisabled || isUploading}
             title="Документ, на котором основан акт: на него сошлются преамбула и текст"
-            className={fieldButtonClass}
+            className={cn(fieldButtonClass, 'gap-1 px-3')}
           >
             <span className="truncate">{label}</span>
-            {isUploading && <LoaderCircle aria-hidden className="size-4 shrink-0 text-brand-primary motion-safe:animate-spin" strokeWidth={2.25} />}
+            {isUploading ? (
+              <LoaderCircle aria-hidden className="size-3.5 shrink-0 text-brand-primary motion-safe:animate-spin" strokeWidth={2.25} />
+            ) : (
+              <Paperclip aria-hidden className="size-3.5 shrink-0 text-brand-primary" strokeWidth={2.25} />
+            )}
           </button>
         )}
       />

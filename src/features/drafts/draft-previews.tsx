@@ -26,7 +26,7 @@ export function DraftPreviews({ state }: { state: PreviewState }) {
   const pages = draft ? pdf.data : undefined
 
   return (
-    <section aria-labelledby="draft-preview-caption" aria-busy={pendingLabel !== null} className="flex flex-col gap-0.5">
+    <section aria-labelledby="draft-preview-caption" aria-busy={pendingLabel !== null} className="flex flex-col gap-3 pb-10 lg:pb-12">
       <div className={cn('grid gap-5 transition-opacity lg:grid-cols-3', state.kind === 'ready' && pendingLabel && 'opacity-50')}>
         {state.kind === 'ready' ? (
           <>
@@ -73,7 +73,7 @@ export function DraftPreviews({ state }: { state: PreviewState }) {
         )}
       </div>
 
-      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <h2 id="draft-preview-caption" className="text-ui text-brand-muted">
           Предпросмотр
         </h2>
