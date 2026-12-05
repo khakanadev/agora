@@ -8,6 +8,7 @@ const files = [
   },
   { from: 'backend/env/llm.env.example', to: 'backend/env/llm.env' },
   { from: 'frontend/.env.example', to: 'frontend/.env.local' },
+  { from: 'bot/.env.example', to: 'bot/.env' },
 ]
 
 for (const { from, to, transform } of files) {

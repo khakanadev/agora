@@ -3,3 +3,4 @@
 .claude/worktrees/
 CLAUDE.local.md
 .claude/rules/
+bot/.env

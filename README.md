@@ -30,3 +30,12 @@ npm run dev
 ```
 
 Открыть http://localhost:5173
+
+## Бот MAX
+
+Отвечает в личном чате кнопкой «Открыть agora.» — не чаще раза в минуту одному человеку. Токен — в `bot/.env` (`MAX_BOT_TOKEN`).
+
+```bash
+cd bot
+npm start
+```
