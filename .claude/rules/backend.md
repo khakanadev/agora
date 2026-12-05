@@ -1,13 +1,13 @@
 # Бэкенд
 
-Репозиторий: https://github.com/Pavel-test123/hack_ton (DocFlow Agent, FastAPI). Локальная копия — `~/Desktop/hack_ton`, рядом с фронтом, не внутри него. Документация API — `README.md` и `AGENT.md` бэка, Swagger — http://127.0.0.1:8000/docs.
+Код — `backend/` монорепы (DocFlow Agent, FastAPI; исходный репозиторий https://github.com/Pavel-test123/hack_ton). Документация API — `README.md` и `AGENT.md` бэка, Swagger — http://127.0.0.1:8000/docs.
 
 ## Запуск локально (macOS)
 
 ```bash
-cd ~/Desktop/hack_ton
-cp env/docflow-agent.env.example env/docflow-agent.env   # API_TOKEN=dev-token
-: > env/llm.env                                          # или LLM_ENABLED=true + LLM_API_KEY для черновиков
+cd backend
+sed 's/change-me/dev-token/' env/docflow-agent.env.example > env/docflow-agent.env
+cp env/llm.env.example env/llm.env   # для черновиков: LLM_ENABLED=true + LLM_API_KEY
 docker compose --env-file env/postgres.env up -d --build
 ```
 

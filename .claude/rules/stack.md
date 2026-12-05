@@ -1,5 +1,7 @@
 # Стек и структура
 
+Монорепа: фронт — `frontend/`, бэк — `backend/`. Всё ниже про фронт, пути и команды — от `frontend/`.
+
 ## Версии (зафиксированы в package-lock.json)
 
 - React 19, TypeScript 7 в strict (+ `noUncheckedIndexedAccess`, `noImplicitOverride`)
